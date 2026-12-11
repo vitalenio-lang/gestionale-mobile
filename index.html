@@ -3,7 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="manifest.json" />
 
+    <meta name="theme-color" content="#2f6ea5" />
+
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <meta name="apple-mobile-web-app-title" content="Gestionale" />
+
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <title>Gestionale Spese Mobile</title>
 
     <style>
@@ -832,11 +842,25 @@
       let movimentiPendenti = [];
       let operazioniPendenti = [];
       let movimenti = [];
+      const movimentiPendentiSalvati =
+        localStorage.getItem("movimentiPendenti");
+
+      if (movimentiPendentiSalvati) {
+        movimentiPendenti = JSON.parse(movimentiPendentiSalvati);
+      }
+
+      const operazioniPendentiSalvate =
+        localStorage.getItem("operazioniPendenti");
+
+      if (operazioniPendentiSalvate) {
+        operazioniPendenti = JSON.parse(operazioniPendentiSalvate);
+      }
 
       let movimentoInModifica = null;
       let filtroCorrente = "Tutti";
       let meseVisualizzato = 11;
       let annoVisualizzato = 2026;
+
       function ricostruisciMovimenti() {
         movimenti = [...movimentiDatabase, ...movimentiPendenti];
       }
@@ -1023,6 +1047,7 @@
             movimento.id = movimenti.length;
 
             movimentiPendenti.push(movimento);
+            salvaDatiLocali();
 
             operazioniPendenti.push({
               azione: "INSERT",
@@ -1035,6 +1060,7 @@
               "operazioniPendenti",
               JSON.stringify(operazioniPendenti),
             );
+            salvaDatiLocali();
             alert(JSON.stringify(operazioniPendenti, null, 2));
             ricostruisciMovimenti();
           } else {
@@ -1056,7 +1082,7 @@
           }
 
           aggiornaListaMovimenti();
-          console.log(operazioniPendenti);
+          ricostruisciMovimenti();
           showPage("movimenti");
         });
 
@@ -1409,6 +1435,17 @@
 
             ente.appendChild(opzione);
           });
+      }
+      function salvaDatiLocali() {
+        localStorage.setItem(
+          "movimentiPendenti",
+          JSON.stringify(movimentiPendenti),
+        );
+
+        localStorage.setItem(
+          "operazioniPendenti",
+          JSON.stringify(operazioniPendenti),
+        );
       }
     </script>
   </body>
