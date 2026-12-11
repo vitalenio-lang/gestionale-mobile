@@ -414,6 +414,7 @@
         ></div>
 
         <div class="filtri">
+          <button onclick="mostraOperazioniPendenti()">Debug Sync</button>
           <button
             id="btnTutti"
             class="tag active"
@@ -1461,6 +1462,9 @@
           "operazioniPendenti",
           JSON.stringify(operazioniPendenti),
         );
+      }
+      function mostraOperazioniPendenti() {
+        alert(JSON.stringify(operazioniPendenti, null, 2));
       }
     </script>
   </body>
