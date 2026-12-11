@@ -415,6 +415,7 @@
 
         <div class="filtri">
           <button onclick="mostraOperazioniPendenti()">Debug Sync</button>
+          <button onclick="resetSync()">Reset Sync</button>
           <button
             id="btnTutti"
             class="tag active"
@@ -1456,10 +1457,7 @@
           (op) => op.data?.syncId === syncId || op.syncId === syncId,
         );
 
-        alert(
-  "SYNCID=" + syncId +
-  "\nINDEX=" + index
-);
+        alert("SYNCID=" + syncId + "\nINDEX=" + index);
 
         if (index === -1) {
           operazioniPendenti.push({
@@ -1493,6 +1491,17 @@
 
       function mostraOperazioniPendenti() {
         alert(JSON.stringify(operazioniPendenti, null, 2));
+      }
+      function resetSync() {
+        operazioniPendenti = [];
+
+        movimentiPendenti = [];
+
+        localStorage.removeItem("operazioniPendenti");
+
+        localStorage.removeItem("movimentiPendenti");
+
+        alert("Sync azzerata");
       }
     </script>
   </body>
