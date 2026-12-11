@@ -1456,6 +1456,11 @@
           (op) => op.data?.syncId === syncId || op.syncId === syncId,
         );
 
+        alert(
+  "SYNCID=" + syncId +
+  "\nINDEX=" + index
+);
+
         if (index === -1) {
           operazioniPendenti.push({
             syncId,
