@@ -1341,12 +1341,18 @@
 
           if (!confirm("Eliminare il movimento?")) return;
 
+          const movimentoDaEliminare = movimenti.find(
+            (m) => m.id === movimentoInModifica,
+          );
+
           movimentiPendenti = movimentiPendenti.filter(
             (m) => m.id !== movimentoInModifica,
           );
 
-          registraOperazione(movimento.syncId, "DELETE");
-          ottimizzaOperazioniPendenti();
+          if (movimentoDaEliminare) {
+            registraOperazione(movimentoDaEliminare.syncId, "DELETE");
+          }
+
           salvaDatiLocali();
 
           ricostruisciMovimenti();
