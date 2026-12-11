@@ -1052,16 +1052,9 @@
             movimento.syncId = "mob_" + Date.now();
 
             movimentiPendenti.push(movimento);
-            salvaDatiLocali();
-
+            
             registraOperazione(movimento.syncId, "INSERT", movimento);
-            ottimizzaOperazioniPendenti();
-            localStorage.setItem(
-              "operazioniPendenti",
-              JSON.stringify(operazioniPendenti),
-            );
-            salvaDatiLocali();
-            alert(JSON.stringify(operazioniPendenti, null, 2));
+           
             ricostruisciMovimenti();
           } else {
             movimento.id = movimentoInModifica;
@@ -1458,6 +1451,7 @@
       }
       function registraOperazione(syncId, azione, movimento = null) {
         alert("Registro: " + azione + " - " + syncId);
+
         const index = operazioniPendenti.findIndex(
           (op) => op.data?.syncId === syncId || op.syncId === syncId,
         );
