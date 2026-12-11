@@ -552,11 +552,11 @@
         <button id="btnSalva" class="btn">SALVA</button>
 
         <button
-          id="btnElimina"
+          id="btn"
           class="btn"
           style="margin-top: 10px; background: #d13438"
         >
-          ELIMINA
+          
         </button>
       </div>
     </div>
@@ -975,7 +975,7 @@
 
         document.getElementById("note").value = "";
 
-        document.getElementById("btnElimina").style.display = "none";
+        document.getElementById("btn").style.display = "none";
 
         showPage("nuovo");
       }
@@ -1273,7 +1273,7 @@
 
         const movimento = movimenti.find((m) => m.id === id);
 
-        document.getElementById("btnElimina").style.display = "block";
+        document.getElementById("btn").style.display = "block";
 
         document.getElementById("tipoMovimento").value = movimento.tipo;
 
@@ -1345,20 +1345,39 @@
       }
 
       document
-        .getElementById("btnElimina")
-        .addEventListener("click", function () {
-          if (movimentoInModifica === null) return;
+    .getElementById("btnElimina")
+    .addEventListener("click", function () {
 
-          if (!confirm("Eliminare il movimento?")) return;
+        if (movimentoInModifica === null)
+            return;
 
-          movimenti = movimenti.filter((m) => m.id !== movimentoInModifica);
+        if (!confirm("Eliminare il movimento?"))
+            return;
 
-          movimentoInModifica = null;
+        movimentiPendenti =
+            movimentiPendenti.filter(
+                m => m.id !== movimentoInModifica
+            );
 
-          aggiornaListaMovimenti();
+        operazioniPendenti.push({
 
-          showPage("movimenti");
+            azione: "DELETE",
+
+            id: movimentoInModifica
+
         });
+
+        salvaDatiLocali();
+
+        ricostruisciMovimenti();
+
+        movimentoInModifica = null;
+
+        aggiornaListaMovimenti();
+
+        showPage("movimenti");
+
+    });
 
       function tornaMovimenti() {
         showPage("movimenti");
