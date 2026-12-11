@@ -1064,13 +1064,15 @@
             alert(JSON.stringify(operazioniPendenti, null, 2));
             ricostruisciMovimenti();
           } else {
-            const index = movimenti.findIndex(
+            movimento.id = movimentoInModifica;
+
+            const idxPendente = movimentiPendenti.findIndex(
               (m) => m.id === movimentoInModifica,
             );
 
-            movimento.id = movimentoInModifica;
-
-            movimenti[index] = movimento;
+            if (idxPendente !== -1) {
+              movimentiPendenti[idxPendente] = movimento;
+            }
 
             operazioniPendenti.push({
               azione: "UPDATE",
@@ -1079,11 +1081,14 @@
 
               data: movimento,
             });
-          }
 
-          aggiornaListaMovimenti();
+            salvaDatiLocali();
+            
+          }
           ricostruisciMovimenti();
+          aggiornaListaMovimenti();          
           showPage("movimenti");
+          
         });
 
       function aggiornaListaMovimenti() {
