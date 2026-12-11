@@ -571,939 +571,934 @@
     </div> -->
 
     <script>
-      const mesi = [
-        "Gennaio",
-        "Febbraio",
-        "Marzo",
-        "Aprile",
-        "Maggio",
-        "Giugno",
-        "Luglio",
-        "Agosto",
-        "Settembre",
-        "Ottobre",
-        "Novembre",
-        "Dicembre",
-      ];
-
-      const enti = {
-        Abbigliamento: [
-          "Terranova",
-          "Scarpe & Scarpe",
-          "Conbipel",
-          "Stradivarius",
-          "Calliope",
-          "Asos",
-          "Tedi Commercio srl",
-          "Igor srl",
-          "Galliani Sport",
-          "Globo",
-        ],
-
-        Abbonamenti: [
-          "Amazon",
-          "Apple",
-          "Microsoft",
-          "HP",
-          "Disney Plus",
-          "Netflix",
-        ],
-
-        "Animali Domestici": [
-          "Arcaplanet",
-          "Clinica veterinaria S. Croce",
-          "Dog & Company",
-          "Il Pelucco",
-        ],
-
-        Assicurazione: ["Generali", "Quixa", "Unicredit"],
-        "Cibo e Bevande": [
-          "Buonristoro",
-          "Conad",
-          "Deliveroo",
-          "Esselunga",
-          "Forneria Carra",
-          "Fratelli Carli",
-          "Golosape",
-          "Interspar IS2",
-          "Ipercoop",
-          "La Fonte",
-          "Le Delizie",
-          "Lidl",
-          "Sigma / L&G Distribuzione",
-          "Sympli",
-        ],
-
-        "E Commerce - Elettronica": [
-          "Amazon",
-          "Apple",
-          "Ebay",
-          "HP",
-          "Lns",
-          "Mediaworld",
-          "Microsoft",
-          "Outsider online vestiti",
-          "RCH-yesstyle",
-          "Shein.com",
-          "Unieuro",
-        ],
-
-        "Intrattenimento - Istruzione": [
-          "Buffetti",
-          "Esselunga",
-          "Liceo Corso",
-          "Liceo Fanti",
-          "Playstation",
-          "Space City",
-          "Stannah",
-          "UNIBO",
-        ],
-
-        "Prelievo ATM": ["Unicredit"],
-
-        "Ricarica Prepagata": ["TIM", "Unicredit"],
-        "Spese Telefoniche": ["Poste Mobile", "TIM", "Vodafone", "WindTre"],
-
-        Prestito: [
-          "Agos",
-          "Deutsche Bank",
-          "FCA Bank",
-          "Findomestic",
-          "Santander",
-          "Unicredit",
-        ],
-
-        "Spese Casa": [
-          "Casa Chic",
-          "Casa srl",
-          "Conforama",
-          "Maccaferri",
-          "Nuova Sirt",
-          "Obi",
-          "Sig. Giuseppe",
-          "Tania",
-          "Thun",
-          "Tigotà",
-          "Unicredit",
-        ],
-        "Ristorante - Pizzeria": [
-          "Da Franco",
-          "Deliveroo",
-          "Fast Food Pokè",
-          "Gastronomia Dionisio",
-          "Giusto Spirito",
-          "Glovo",
-          "Il Puffo",
-          "Just Eat",
-          "La Zucca Gialla",
-          "Mcdonald's",
-          "Negresco",
-          "Piadineria da Gilly",
-          "Pianeta pizza",
-          "Pizzeria Capri",
-          "Pizzeria Soliera",
-          "Pizzikotto",
-          "Ristorante Bagno Angeli Neri",
-          "Ristorante i cacciatori",
-          "Ristorante il Giglio",
-          "Ristorante Osteria del Mare Puret",
-          "Roadhouse",
-          "Rosso Corallo",
-          "Tre Monelli",
-          "Tulipano",
-        ],
-        "Salute e Benessere": [
-          "Agostini Ortopedia",
-          "Alessandra Bulgarelli",
-          "Coopernuoto",
-          "Domus Assistenza",
-          "Dream Salon",
-          "Elisabetta Berardi",
-          "Estetista Angela",
-          "Fabio Saetti Studio 121",
-          "Farmacia Comunale",
-          "Farmacia dell' Assunta",
-          "Farmacia della Salute",
-          "Farmacia della Speranza",
-          "Farmacia dell'Ospedale",
-          "Farmacia Fair Lady",
-          "Farmacia S. Caterina",
-          "Farmacia S.Benedetto",
-          "Gerry Salon",
-          "Lns Online Shop",
-          "Luna Bianca Estetista",
-          "Maurizio Brausi",
-          "Morellini",
-          "Nubra Medica",
-          "Ospedale Ramazzini",
-          "Ospedale Sassuolo",
-          "Ottica Righetti",
-          "Paola Vaccari",
-          "Parrucchiera star light",
-          "Parrucchiera Cristina",
-          "Patrizia Gasparini",
-          "Phisyos",
-          "Poliambulatorio Gamma",
-          "Silvia Paris",
-        ],
-        "Viaggi - Trasporti - Auto": [
-          "ACI",
-          "AUSL Patenti",
-          "Autoscuola Bisighini",
-          "Autoscuola Carpi",
-          "Autostrade SpA",
-          "Autorotino",
-          "Benetti e Siena snc",
-          "B-Petrol Carpi",
-          "BRP",
-          "Calzolari & Salendi",
-          "Dipartimento Trasporti Terrestri",
-          "Esso",
-          "Eurocap Petroli",
-          "Ferraresi Pietro / Padre Loris",
-          "Hotel Ambra",
-          "Hotel Armando",
-          "Hotel Bella Vista",
-          "Hotel La Spiaggiola",
-          "Hotel Nuovo Tirreno",
-          "Italo",
-          "Oliviero",
-          "Orange Viaggi",
-          "Seta",
-          "Trenitalia",
-        ],
-        "Spese Gestione Conto": ["Unicredit"],
-
-        "Tasse - Rimborsi": [
-          "ACI",
-          "Caf Italia",
-          "Comune Bologna",
-          "Comune Carpi",
-          "Comune Modena",
-          "INPS",
-          "Studio Negrelli",
-        ],
-
-        "Utenza Domestica": [
-          "Aimag",
-          "Consorzio Bonifica",
-          "Enel Servizio Elettrico Nazionale",
-          "Sinergas",
-          "Poste Energia",
-        ],
-        Stipendio: ["Maserati"],
-
-        Pensione: ["INPS"],
-
-        Rimborso: ["INPS", "Findomestic", "Italo", "Liceo Corso", "Maserati"],
-
-        Tredicesima: ["Maserati"],
-
-        Incentivi: ["Comune di Carpi"],
-      };
-      const categorie = {
-        Uscita: [
-          "Abbigliamento",
-          "Abbonamenti",
-          "Altro",
-          "Animali Domestici",
-          "Assicurazione",
-          "Cibo e Bevande",
-          "E Commerce - Elettronica",
-          "Intrattenimento - Istruzione",
-          "Prelievo ATM",
-          "Prestito",
-          "Ricarica Prepagata",
-          "Ristorante - Pizzeria",
-          "Salute e Benessere",
-          "Spese Auto",
-          "Spese Casa",
-          "Spese Gestione Conto",
-          "Spese Telefoniche",
-          "Tasse - Rimborsi",
-          "Utenza Domestica",
-          "Viaggi - Trasporti - Auto",
-        ],
-
-        Entrata: [
-          "Altro",
-          "Incentivi",
-          "Pensione",
-          "Prestito",
-          "Rimborso",
-          "Stipendio",
-          "Tredicesima",
-        ],
-
-        "Gestione Separata": ["Buddy"],
-      };
-
-      let movimentiDatabase = [];
-
-      let movimentiPendenti = [];
-      let operazioniPendenti = [];
-      let movimenti = [];
-      const movimentiPendentiSalvati =
-        localStorage.getItem("movimentiPendenti");
-
-      if (movimentiPendentiSalvati) {
-        movimentiPendenti = JSON.parse(movimentiPendentiSalvati);
-      }
-
-      const operazioniPendentiSalvate =
-        localStorage.getItem("operazioniPendenti");
-
-      if (operazioniPendentiSalvate) {
-        operazioniPendenti = JSON.parse(operazioniPendentiSalvate);
-      }
-
-      let movimentoInModifica = null;
-      let filtroCorrente = "Tutti";
-      let meseVisualizzato = 11;
-      let annoVisualizzato = 2026;
-
-      function ricostruisciMovimenti() {
-        movimenti = [...movimentiDatabase, ...movimentiPendenti];
-      }
-      movimentiDatabase.push({
-        id: 0,
-        tipo: "Uscita",
-        categoria: "Spese Telefoniche",
-        importo: 58,
-        dataMovimento: "2026-12-10",
-        dataCompetenza: "2026-12-15",
-        ente: "Vodafone",
-        pagamento: "Addebito in Conto",
-        esito: "Da Pagare",
-        note: "",
-      });
-
-      movimentiDatabase.push({
-        id: 1,
-        tipo: "Uscita",
-        categoria: "Spese Casa",
-        importo: 816,
-        dataMovimento: "2026-12-12",
-        dataCompetenza: "2026-12-15",
-        ente: "Unicredit",
-        pagamento: "Addebito in Conto",
-        esito: "Da Pagare",
-        note: "",
-      });
-
-      ricostruisciMovimenti();
-      aggiornaListaMovimenti();
-
-      const categoria = document.getElementById("categoria");
-
-      const ente = document.getElementById("ente");
-
-      const tipoMovimento = document.getElementById("tipoMovimento");
-
-      const esito = document.getElementById("esito");
-
-      function aggiornaEsiti() {
-        esito.innerHTML = "";
-
-        let valori = [];
-
-        switch (tipoMovimento.value) {
-          case "Entrata":
-            valori = ["Da Incassare", "Incassato"];
-            break;
-
-          case "Uscita":
-            valori = ["Da Pagare", "Pagato"];
-            break;
-
-          case "Gestione Separata":
-            valori = ["Da Contabilizzare", "Contabilizzato"];
-            break;
-        }
-
-        valori.forEach((v) => {
-          let opzione = document.createElement("option");
-
-          opzione.value = v;
-          opzione.textContent = v;
-
-          esito.appendChild(opzione);
-        });
-      }
-
-      tipoMovimento.addEventListener("change", aggiornaEsiti);
-
-      aggiornaEsiti();
-
-      function showPage(id) {
-        document
-          .querySelectorAll(".page")
-          .forEach((p) => p.classList.remove("active"));
-
-        document.getElementById(id).classList.add("active");
-
-        const fab = document.getElementById("fab");
-
-        if (id === "nuovo") {
-          fab.style.display = "none";
-        } else {
-          fab.style.display = "block";
-        }
-      }
-
-      function nuovoMovimento() {
-        movimentoInModifica = null;
-        document.getElementById("cercaEnte").value = "";
-        document.getElementById("titoloMovimento").innerText =
-          "Nuovo Movimento";
-
-        // Tipo predefinito
-
-        document.getElementById("tipoMovimento").value = "Uscita";
-
-        // Ricarica esiti, categorie ed enti
-
-        aggiornaEsiti();
-        aggiornaCategorie();
-
-        // Campi da azzerare
-
-        document.getElementById("importo").value = "";
-
-        document.getElementById("dataMovimento").value = "";
-
-        document.getElementById("dataCompetenza").value = "";
-
-        document.getElementById("note").value = "";
-
-        document.getElementById("btnElimina").style.display = "none";
-
-        showPage("nuovo");
-      }
-
-      function aggiornaCategorie() {
-        categoria.innerHTML = "";
-
-        const listaCategorie = categorie[tipoMovimento.value] || [];
-        document.getElementById("cercaEnte").value = "";
-        listaCategorie.forEach((c) => {
-          const opzione = document.createElement("option");
-
-          opzione.value = c;
-          opzione.textContent = c;
-
-          categoria.appendChild(opzione);
-        });
-
-        aggiornaEnti();
-      }
-
-      function aggiornaEnti() {
-        ente.innerHTML = "";
-
-        const listaEnti = enti[categoria.value] || [];
-
-        listaEnti.forEach((e) => {
-          const opzione = document.createElement("option");
-
-          opzione.value = e;
-          opzione.textContent = e;
-
-          ente.appendChild(opzione);
-        });
-      }
-
-      tipoMovimento.addEventListener("change", aggiornaCategorie);
-
-      categoria.addEventListener("change", aggiornaEnti);
-
-      aggiornaCategorie();
-
-      document
-        .getElementById("btnSalva")
-        .addEventListener("click", function () {
-          const movimento = {
-            tipo: document.getElementById("tipoMovimento").value,
-
-            categoria: document.getElementById("categoria").value,
-
-            importo: parseFloat(document.getElementById("importo").value),
-
-            dataMovimento: document.getElementById("dataMovimento").value,
-
-            dataCompetenza: document.getElementById("dataCompetenza").value,
-
-            ente: document.getElementById("ente").value,
-
-            pagamento: document.getElementById("pagamento").value,
-
-            esito: document.getElementById("esito").value,
-
-            note: document.getElementById("note").value,
-
-            syncId: null,
-
-            origine: "mobile",
-          };
-
-          if (movimentoInModifica === null) {
-            movimento.id = movimenti.length;
-
-            movimento.syncId = "mob_" + Date.now();
-
-            movimentiPendenti.push(movimento);
-            salvaDatiLocali();
-
-            registraOperazione(movimento.syncId, "INSERT", movimento);
-            ottimizzaOperazioniPendenti();
-            localStorage.setItem(
-              "operazioniPendenti",
-              JSON.stringify(operazioniPendenti),
-            );
-            salvaDatiLocali();
-            alert(JSON.stringify(operazioniPendenti, null, 2));
-            ricostruisciMovimenti();
-          } else {
-            movimento.id = movimentoInModifica;
-
-            movimento.syncId =
-              movimenti.find((m) => m.id === movimentoInModifica)?.syncId ||
-              null;
-
-            const idxPendente = movimentiPendenti.findIndex(
-              (m) => m.id === movimentoInModifica,
-            );
-
-            if (idxPendente !== -1) {
-              movimentiPendenti[idxPendente] = movimento;
+            const mesi = [
+              "Gennaio",
+              "Febbraio",
+              "Marzo",
+              "Aprile",
+              "Maggio",
+              "Giugno",
+              "Luglio",
+              "Agosto",
+              "Settembre",
+              "Ottobre",
+              "Novembre",
+              "Dicembre",
+            ];
+
+            const enti = {
+              Abbigliamento: [
+                "Terranova",
+                "Scarpe & Scarpe",
+                "Conbipel",
+                "Stradivarius",
+                "Calliope",
+                "Asos",
+                "Tedi Commercio srl",
+                "Igor srl",
+                "Galliani Sport",
+                "Globo",
+              ],
+
+              Abbonamenti: [
+                "Amazon",
+                "Apple",
+                "Microsoft",
+                "HP",
+                "Disney Plus",
+                "Netflix",
+              ],
+
+              "Animali Domestici": [
+                "Arcaplanet",
+                "Clinica veterinaria S. Croce",
+                "Dog & Company",
+                "Il Pelucco",
+              ],
+
+              Assicurazione: ["Generali", "Quixa", "Unicredit"],
+              "Cibo e Bevande": [
+                "Buonristoro",
+                "Conad",
+                "Deliveroo",
+                "Esselunga",
+                "Forneria Carra",
+                "Fratelli Carli",
+                "Golosape",
+                "Interspar IS2",
+                "Ipercoop",
+                "La Fonte",
+                "Le Delizie",
+                "Lidl",
+                "Sigma / L&G Distribuzione",
+                "Sympli",
+              ],
+
+              "E Commerce - Elettronica": [
+                "Amazon",
+                "Apple",
+                "Ebay",
+                "HP",
+                "Lns",
+                "Mediaworld",
+                "Microsoft",
+                "Outsider online vestiti",
+                "RCH-yesstyle",
+                "Shein.com",
+                "Unieuro",
+              ],
+
+              "Intrattenimento - Istruzione": [
+                "Buffetti",
+                "Esselunga",
+                "Liceo Corso",
+                "Liceo Fanti",
+                "Playstation",
+                "Space City",
+                "Stannah",
+                "UNIBO",
+              ],
+
+              "Prelievo ATM": ["Unicredit"],
+
+              "Ricarica Prepagata": ["TIM", "Unicredit"],
+              "Spese Telefoniche": ["Poste Mobile", "TIM", "Vodafone", "WindTre"],
+
+              Prestito: [
+                "Agos",
+                "Deutsche Bank",
+                "FCA Bank",
+                "Findomestic",
+                "Santander",
+                "Unicredit",
+              ],
+
+              "Spese Casa": [
+                "Casa Chic",
+                "Casa srl",
+                "Conforama",
+                "Maccaferri",
+                "Nuova Sirt",
+                "Obi",
+                "Sig. Giuseppe",
+                "Tania",
+                "Thun",
+                "Tigotà",
+                "Unicredit",
+              ],
+              "Ristorante - Pizzeria": [
+                "Da Franco",
+                "Deliveroo",
+                "Fast Food Pokè",
+                "Gastronomia Dionisio",
+                "Giusto Spirito",
+                "Glovo",
+                "Il Puffo",
+                "Just Eat",
+                "La Zucca Gialla",
+                "Mcdonald's",
+                "Negresco",
+                "Piadineria da Gilly",
+                "Pianeta pizza",
+                "Pizzeria Capri",
+                "Pizzeria Soliera",
+                "Pizzikotto",
+                "Ristorante Bagno Angeli Neri",
+                "Ristorante i cacciatori",
+                "Ristorante il Giglio",
+                "Ristorante Osteria del Mare Puret",
+                "Roadhouse",
+                "Rosso Corallo",
+                "Tre Monelli",
+                "Tulipano",
+              ],
+              "Salute e Benessere": [
+                "Agostini Ortopedia",
+                "Alessandra Bulgarelli",
+                "Coopernuoto",
+                "Domus Assistenza",
+                "Dream Salon",
+                "Elisabetta Berardi",
+                "Estetista Angela",
+                "Fabio Saetti Studio 121",
+                "Farmacia Comunale",
+                "Farmacia dell' Assunta",
+                "Farmacia della Salute",
+                "Farmacia della Speranza",
+                "Farmacia dell'Ospedale",
+                "Farmacia Fair Lady",
+                "Farmacia S. Caterina",
+                "Farmacia S.Benedetto",
+                "Gerry Salon",
+                "Lns Online Shop",
+                "Luna Bianca Estetista",
+                "Maurizio Brausi",
+                "Morellini",
+                "Nubra Medica",
+                "Ospedale Ramazzini",
+                "Ospedale Sassuolo",
+                "Ottica Righetti",
+                "Paola Vaccari",
+                "Parrucchiera star light",
+                "Parrucchiera Cristina",
+                "Patrizia Gasparini",
+                "Phisyos",
+                "Poliambulatorio Gamma",
+                "Silvia Paris",
+              ],
+              "Viaggi - Trasporti - Auto": [
+                "ACI",
+                "AUSL Patenti",
+                "Autoscuola Bisighini",
+                "Autoscuola Carpi",
+                "Autostrade SpA",
+                "Autorotino",
+                "Benetti e Siena snc",
+                "B-Petrol Carpi",
+                "BRP",
+                "Calzolari & Salendi",
+                "Dipartimento Trasporti Terrestri",
+                "Esso",
+                "Eurocap Petroli",
+                "Ferraresi Pietro / Padre Loris",
+                "Hotel Ambra",
+                "Hotel Armando",
+                "Hotel Bella Vista",
+                "Hotel La Spiaggiola",
+                "Hotel Nuovo Tirreno",
+                "Italo",
+                "Oliviero",
+                "Orange Viaggi",
+                "Seta",
+                "Trenitalia",
+              ],
+              "Spese Gestione Conto": ["Unicredit"],
+
+              "Tasse - Rimborsi": [
+                "ACI",
+                "Caf Italia",
+                "Comune Bologna",
+                "Comune Carpi",
+                "Comune Modena",
+                "INPS",
+                "Studio Negrelli",
+              ],
+
+              "Utenza Domestica": [
+                "Aimag",
+                "Consorzio Bonifica",
+                "Enel Servizio Elettrico Nazionale",
+                "Sinergas",
+                "Poste Energia",
+              ],
+              Stipendio: ["Maserati"],
+
+              Pensione: ["INPS"],
+
+              Rimborso: ["INPS", "Findomestic", "Italo", "Liceo Corso", "Maserati"],
+
+              Tredicesima: ["Maserati"],
+
+              Incentivi: ["Comune di Carpi"],
+            };
+            const categorie = {
+              Uscita: [
+                "Abbigliamento",
+                "Abbonamenti",
+                "Altro",
+                "Animali Domestici",
+                "Assicurazione",
+                "Cibo e Bevande",
+                "E Commerce - Elettronica",
+                "Intrattenimento - Istruzione",
+                "Prelievo ATM",
+                "Prestito",
+                "Ricarica Prepagata",
+                "Ristorante - Pizzeria",
+                "Salute e Benessere",
+                "Spese Auto",
+                "Spese Casa",
+                "Spese Gestione Conto",
+                "Spese Telefoniche",
+                "Tasse - Rimborsi",
+                "Utenza Domestica",
+                "Viaggi - Trasporti - Auto",
+              ],
+
+              Entrata: [
+                "Altro",
+                "Incentivi",
+                "Pensione",
+                "Prestito",
+                "Rimborso",
+                "Stipendio",
+                "Tredicesima",
+              ],
+
+              "Gestione Separata": ["Buddy"],
+            };
+
+            let movimentiDatabase = [];
+
+            let movimentiPendenti = [];
+            let operazioniPendenti = [];
+            let movimenti = [];
+            const movimentiPendentiSalvati =
+              localStorage.getItem("movimentiPendenti");
+
+            if (movimentiPendentiSalvati) {
+              movimentiPendenti = JSON.parse(movimentiPendentiSalvati);
             }
 
-            registraOperazione(movimento.syncId, "UPDATE", movimento);
-            ottimizzaOperazioniPendenti();
-            salvaDatiLocali();
-          }
-          ricostruisciMovimenti();
-          aggiornaListaMovimenti();
-          showPage("movimenti");
-        });
+            const operazioniPendentiSalvate =
+              localStorage.getItem("operazioniPendenti");
 
-      function aggiornaListaMovimenti() {
-        const lista = document.getElementById("listaMovimenti");
+            if (operazioniPendentiSalvate) {
+              operazioniPendenti = JSON.parse(operazioniPendentiSalvate);
+            }
 
-        lista.innerHTML = "";
-        let listaFiltrata;
+            let movimentoInModifica = null;
+            let filtroCorrente = "Tutti";
+            let meseVisualizzato = 11;
+            let annoVisualizzato = 2026;
 
-        if (filtroCorrente === "Tutti") {
-          listaFiltrata = movimenti;
-        } else if (filtroCorrente === "Completati") {
-          listaFiltrata = movimenti.filter(
-            (m) =>
-              m.esito === "Pagato" ||
-              m.esito === "Incassato" ||
-              m.esito === "Contabilizzato",
-          );
-        } else {
-          listaFiltrata = movimenti.filter((m) => m.esito === filtroCorrente);
-        }
+            function ricostruisciMovimenti() {
+              movimenti = [...movimentiDatabase, ...movimentiPendenti];
+            }
+            movimentiDatabase.push({
+              id: 0,
+              tipo: "Uscita",
+              categoria: "Spese Telefoniche",
+              importo: 58,
+              dataMovimento: "2026-12-10",
+              dataCompetenza: "2026-12-15",
+              ente: "Vodafone",
+              pagamento: "Addebito in Conto",
+              esito: "Da Pagare",
+              note: "",
+            });
 
-        listaFiltrata = listaFiltrata.filter((m) => {
-          const data = new Date(m.dataCompetenza);
+            movimentiDatabase.push({
+              id: 1,
+              tipo: "Uscita",
+              categoria: "Spese Casa",
+              importo: 816,
+              dataMovimento: "2026-12-12",
+              dataCompetenza: "2026-12-15",
+              ente: "Unicredit",
+              pagamento: "Addebito in Conto",
+              esito: "Da Pagare",
+              note: "",
+            });
 
-          return (
-            data.getMonth() === meseVisualizzato &&
-            data.getFullYear() === annoVisualizzato
-          );
-        });
-        let testoContatore = "";
+            ricostruisciMovimenti();
+            aggiornaListaMovimenti();
 
-        switch (filtroCorrente) {
-          case "Tutti":
-            testoContatore = listaFiltrata.length + " movimenti totali";
-            break;
+            const categoria = document.getElementById("categoria");
 
-          case "Da Pagare":
-            testoContatore = listaFiltrata.length + " movimenti da pagare";
-            break;
+            const ente = document.getElementById("ente");
 
-          case "Da Incassare":
-            testoContatore = listaFiltrata.length + " movimenti da incassare";
-            break;
+            const tipoMovimento = document.getElementById("tipoMovimento");
 
-          case "Da Contabilizzare":
-            testoContatore =
-              listaFiltrata.length + " movimenti da contabilizzare";
-            break;
+            const esito = document.getElementById("esito");
 
-          case "Completati":
-            testoContatore = listaFiltrata.length + " movimenti completati";
-            break;
-        }
+            function aggiornaEsiti() {
+              esito.innerHTML = "";
 
-        document.getElementById("contatoreMovimenti").innerText =
-          testoContatore;
-        listaFiltrata.sort((a, b) => {
-          return new Date(a.dataCompetenza) - new Date(b.dataCompetenza);
-        });
-        listaFiltrata.forEach((m) => {
-          const card = `
-        <div class="movimento
-            ${isCompletato(m) ? "movimento-completato" : ""}"
-            onclick="apriMovimento(${m.id})">
-            <div class="riga">
+              let valori = [];
 
-    <span style="
-        display:flex;
-        align-items:center;
-        gap:8px;
-        color:
-        ${
-          m.tipo === "Entrata"
-            ? "#06a54d"
-            : m.tipo === "Uscita"
-              ? "#d13438"
-              : "#2f6ea5"
-        };
-        font-weight:bold;
-    ">
+              switch (tipoMovimento.value) {
+                case "Entrata":
+                  valori = ["Da Incassare", "Incassato"];
+                  break;
 
-        <span style="
-            width:10px;
-            height:10px;
-            border-radius:50%;
-            background:
-            ${
-              m.tipo === "Entrata"
-                ? "#06a54d"
-                : m.tipo === "Uscita"
-                  ? "#d13438"
-                  : "#2f6ea5"
-            };
-            display:inline-block;
-        ">
-        </span>
+                case "Uscita":
+                  valori = ["Da Pagare", "Pagato"];
+                  break;
 
-        ${m.tipo}
+                case "Gestione Separata":
+                  valori = ["Da Contabilizzare", "Contabilizzato"];
+                  break;
+              }
 
-    </span>
+              valori.forEach((v) => {
+                let opzione = document.createElement("option");
 
-</div>
+                opzione.value = v;
+                opzione.textContent = v;
 
-<div class="riga">
+                esito.appendChild(opzione);
+              });
+            }
 
-  <span class="titolo">
-      ${m.categoria}
-  </span>
+            tipoMovimento.addEventListener("change", aggiornaEsiti);
 
-<div style="
-    display:flex;
-    align-items:center;
-    gap:12px;
-">
+            aggiornaEsiti();
 
-      <span class="importo">
-          ${m.importo} €
-      </span>
+            function showPage(id) {
+              document
+                .querySelectorAll(".page")
+                .forEach((p) => p.classList.remove("active"));
 
-      <span
-          onclick="event.stopPropagation();toggleEsito(${m.id})"
-          style="
-              width:24px;
-              height:24px;
-              border-radius:50%;
-              border:3px solid ${isCompletato(m) ? "#06a54d" : "#2f6ea5"};
-              background:${isCompletato(m) ? "#06a54d" : "transparent"};
-              color:white;
+              document.getElementById(id).classList.add("active");
+
+              const fab = document.getElementById("fab");
+
+              if (id === "nuovo") {
+                fab.style.display = "none";
+              } else {
+                fab.style.display = "block";
+              }
+            }
+
+            function nuovoMovimento() {
+              movimentoInModifica = null;
+              document.getElementById("cercaEnte").value = "";
+              document.getElementById("titoloMovimento").innerText =
+                "Nuovo Movimento";
+
+              // Tipo predefinito
+
+              document.getElementById("tipoMovimento").value = "Uscita";
+
+              // Ricarica esiti, categorie ed enti
+
+              aggiornaEsiti();
+              aggiornaCategorie();
+
+              // Campi da azzerare
+
+              document.getElementById("importo").value = "";
+
+              document.getElementById("dataMovimento").value = "";
+
+              document.getElementById("dataCompetenza").value = "";
+
+              document.getElementById("note").value = "";
+
+              document.getElementById("btnElimina").style.display = "none";
+
+              showPage("nuovo");
+            }
+
+            function aggiornaCategorie() {
+              categoria.innerHTML = "";
+
+              const listaCategorie = categorie[tipoMovimento.value] || [];
+              document.getElementById("cercaEnte").value = "";
+              listaCategorie.forEach((c) => {
+                const opzione = document.createElement("option");
+
+                opzione.value = c;
+                opzione.textContent = c;
+
+                categoria.appendChild(opzione);
+              });
+
+              aggiornaEnti();
+            }
+
+            function aggiornaEnti() {
+              ente.innerHTML = "";
+
+              const listaEnti = enti[categoria.value] || [];
+
+              listaEnti.forEach((e) => {
+                const opzione = document.createElement("option");
+
+                opzione.value = e;
+                opzione.textContent = e;
+
+                ente.appendChild(opzione);
+              });
+            }
+
+            tipoMovimento.addEventListener("change", aggiornaCategorie);
+
+            categoria.addEventListener("change", aggiornaEnti);
+
+            aggiornaCategorie();
+
+            document
+              .getElementById("btnSalva")
+              .addEventListener("click", function () {
+                const movimento = {
+                  tipo: document.getElementById("tipoMovimento").value,
+
+                  categoria: document.getElementById("categoria").value,
+
+                  importo: parseFloat(document.getElementById("importo").value),
+
+                  dataMovimento: document.getElementById("dataMovimento").value,
+
+                  dataCompetenza: document.getElementById("dataCompetenza").value,
+
+                  ente: document.getElementById("ente").value,
+
+                  pagamento: document.getElementById("pagamento").value,
+
+                  esito: document.getElementById("esito").value,
+
+                  note: document.getElementById("note").value,
+
+                  syncId: null,
+
+                  origine: "mobile",
+                };
+
+                if (movimentoInModifica === null) {
+                  movimento.id = movimenti.length;
+
+                  movimento.syncId = "mob_" + Date.now();
+
+                  movimentiPendenti.push(movimento);
+                  salvaDatiLocali();
+
+                  registraOperazione(movimento.syncId, "INSERT", movimento);
+                  ottimizzaOperazioniPendenti();
+                  localStorage.setItem(
+                    "operazioniPendenti",
+                    JSON.stringify(operazioniPendenti),
+                  );
+                  salvaDatiLocali();
+                  alert(JSON.stringify(operazioniPendenti, null, 2));
+                  ricostruisciMovimenti();
+                } else {
+                  movimento.id = movimentoInModifica;
+
+                  movimento.syncId =
+                    movimenti.find((m) => m.id === movimentoInModifica)?.syncId ||
+                    null;
+
+                  const idxPendente = movimentiPendenti.findIndex(
+                    (m) => m.id === movimentoInModifica,
+                  );
+
+                  if (idxPendente !== -1) {
+                    movimentiPendenti[idxPendente] = movimento;
+                  }
+
+                  registraOperazione(movimento.syncId, "UPDATE", movimento);
+                  ottimizzaOperazioniPendenti();
+                  salvaDatiLocali();
+                }
+                ricostruisciMovimenti();
+                aggiornaListaMovimenti();
+                showPage("movimenti");
+              });
+
+            function aggiornaListaMovimenti() {
+              const lista = document.getElementById("listaMovimenti");
+
+              lista.innerHTML = "";
+              let listaFiltrata;
+
+              if (filtroCorrente === "Tutti") {
+                listaFiltrata = movimenti;
+              } else if (filtroCorrente === "Completati") {
+                listaFiltrata = movimenti.filter(
+                  (m) =>
+                    m.esito === "Pagato" ||
+                    m.esito === "Incassato" ||
+                    m.esito === "Contabilizzato",
+                );
+              } else {
+                listaFiltrata = movimenti.filter((m) => m.esito === filtroCorrente);
+              }
+
+              listaFiltrata = listaFiltrata.filter((m) => {
+                const data = new Date(m.dataCompetenza);
+
+                return (
+                  data.getMonth() === meseVisualizzato &&
+                  data.getFullYear() === annoVisualizzato
+                );
+              });
+              let testoContatore = "";
+
+              switch (filtroCorrente) {
+                case "Tutti":
+                  testoContatore = listaFiltrata.length + " movimenti totali";
+                  break;
+
+                case "Da Pagare":
+                  testoContatore = listaFiltrata.length + " movimenti da pagare";
+                  break;
+
+                case "Da Incassare":
+                  testoContatore = listaFiltrata.length + " movimenti da incassare";
+                  break;
+
+                case "Da Contabilizzare":
+                  testoContatore =
+                    listaFiltrata.length + " movimenti da contabilizzare";
+                  break;
+
+                case "Completati":
+                  testoContatore = listaFiltrata.length + " movimenti completati";
+                  break;
+              }
+
+              document.getElementById("contatoreMovimenti").innerText =
+                testoContatore;
+              listaFiltrata.sort((a, b) => {
+                return new Date(a.dataCompetenza) - new Date(b.dataCompetenza);
+              });
+              listaFiltrata.forEach((m) => {
+                const card = `
+              <div class="movimento
+                  ${isCompletato(m) ? "movimento-completato" : ""}"
+                  onclick="apriMovimento(${m.id})">
+                  <div class="riga">
+
+          <span style="
               display:flex;
               align-items:center;
-              justify-content:center;
-              font-size:16px;
+              gap:8px;
+              color:
+              ${
+                m.tipo === "Entrata"
+                  ? "#06a54d"
+                  : m.tipo === "Uscita"
+                    ? "#d13438"
+                    : "#2f6ea5"
+              };
               font-weight:bold;
-              cursor:pointer;
-              flex-shrink:0;
-          "
-      >
-          ${isCompletato(m) ? "✓" : ""}
-      </span>
+          ">
 
-</div>
+              <span style="
+                  width:10px;
+                  height:10px;
+                  border-radius:50%;
+                  background:
+                  ${
+                    m.tipo === "Entrata"
+                      ? "#06a54d"
+                      : m.tipo === "Uscita"
+                        ? "#d13438"
+                        : "#2f6ea5"
+                  };
+                  display:inline-block;
+              ">
+              </span>
 
-            </div>
+              ${m.tipo}
+
+          </span>
+
+      </div>
+
+      <div class="riga">
+
+        <span class="titolo">
+            ${m.categoria}
+        </span>
+
+      <div style="
+          display:flex;
+          align-items:center;
+          gap:12px;
+      ">
+
+            <span class="importo">
+                ${m.importo} €
+            </span>
+
+            <span
+                onclick="event.stopPropagation();toggleEsito(${m.id})"
+                style="
+                    width:24px;
+                    height:24px;
+                    border-radius:50%;
+                    border:3px solid ${isCompletato(m) ? "#06a54d" : "#2f6ea5"};
+                    background:${isCompletato(m) ? "#06a54d" : "transparent"};
+                    color:white;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    font-size:16px;
+                    font-weight:bold;
+                    cursor:pointer;
+                    flex-shrink:0;
+                "
+            >
+                ${isCompletato(m) ? "✓" : ""}
+            </span>
+
+      </div>
+
+                  </div>
 
 
-            <div class="riga grigio">
-                <span>${m.ente}</span>
-                <span>${formattaData(m.dataCompetenza)}</span>
-            </div>
+                  <div class="riga grigio">
+                      <span>${m.ente}</span>
+                      <span>${formattaData(m.dataCompetenza)}</span>
+                  </div>
 
-            <div class="riga grigio">
-                <span>${m.esito}</span>
-                <span>${m.pagamento}</span>
-            </div>
+                  <div class="riga grigio">
+                      <span>${m.esito}</span>
+                      <span>${m.pagamento}</span>
+                  </div>
 
-        </div>
-        `;
+              </div>
+              `;
 
-          lista.innerHTML += card;
-        });
-        if (listaFiltrata.length === 0) {
-          lista.innerHTML = `
-        <div style="
-            text-align:center;
-            padding:40px;
-            color:#666;
-        ">
-            Nessun movimento trovato
-        </div>
-        `;
+                lista.innerHTML += card;
+              });
+              if (listaFiltrata.length === 0) {
+                lista.innerHTML = `
+              <div style="
+                  text-align:center;
+                  padding:40px;
+                  color:#666;
+              ">
+                  Nessun movimento trovato
+              </div>
+              `;
 
-          return;
-        }
+                return;
+              }
+            }
+            function formattaData(data) {
+              const d = new Date(data);
+
+              return d.toLocaleDateString("it-IT");
+            }
+            function apriMovimento(id) {
+              movimentoInModifica = id;
+
+              const movimento = movimenti.find((m) => m.id === id);
+
+              document.getElementById("btnElimina").style.display = "block";
+
+              document.getElementById("tipoMovimento").value = movimento.tipo;
+
+              aggiornaEsiti();
+              aggiornaCategorie();
+
+              document.getElementById("categoria").value = movimento.categoria;
+
+              aggiornaEnti();
+
+              document.getElementById("ente").value = movimento.ente;
+
+              document.getElementById("importo").value = movimento.importo;
+
+              document.getElementById("dataMovimento").value =
+                movimento.dataMovimento;
+
+              document.getElementById("dataCompetenza").value =
+                movimento.dataCompetenza;
+
+              document.getElementById("pagamento").value = movimento.pagamento;
+
+              document.getElementById("esito").value = movimento.esito;
+
+              document.getElementById("note").value = movimento.note;
+
+              document.getElementById("titoloMovimento").innerText =
+                "Modifica Movimento";
+
+              showPage("nuovo");
+            }
+
+            function isCompletato(m) {
+              return (
+                m.esito === "Pagato" ||
+                m.esito === "Incassato" ||
+                m.esito === "Contabilizzato"
+              );
+            }
+
+            function toggleEsito(id) {
+              const movimento = movimenti.find((m) => m.id === id);
+
+              if (!movimento) return;
+
+              switch (movimento.tipo) {
+                case "Uscita":
+                  movimento.esito =
+                    movimento.esito === "Da Pagare" ? "Pagato" : "Da Pagare";
+
+                  break;
+
+                case "Entrata":
+                  movimento.esito =
+                    movimento.esito === "Da Incassare" ? "Incassato" : "Da Incassare";
+
+                  break;
+
+                case "Gestione Separata":
+                  movimento.esito =
+                    movimento.esito === "Da Contabilizzare"
+                      ? "Contabilizzato"
+                      : "Da Contabilizzare";
+
+                  break;
+              }
+
+              aggiornaListaMovimenti();
+            }
+
+            document
+              .getElementById("btnElimina")
+              .addEventListener("click", function () {
+                if (movimentoInModifica === null) return;
+
+                if (!confirm("Eliminare il movimento?")) return;
+
+                movimentiPendenti = movimentiPendenti.filter(
+                  (m) => m.id !== movimentoInModifica,
+                );
+
+                registraOperazione(movimento.syncId, "DELETE");
+                ottimizzaOperazioniPendenti();
+                salvaDatiLocali();
+
+                ricostruisciMovimenti();
+
+                movimentoInModifica = null;
+
+                aggiornaListaMovimenti();
+
+                showPage("movimenti");
+              });
+
+            function tornaMovimenti() {
+              showPage("movimenti");
+            }
+
+            function apriMenu() {
+              document.getElementById("menuLaterale").style.display = "block";
+            }
+
+            function chiudiMenu() {
+              document.getElementById("menuLaterale").style.display = "none";
+            }
+
+            function aggiornaTitoloMese() {
+              document.getElementById("titoloMese").innerText =
+                mesi[meseVisualizzato] + " " + annoVisualizzato;
+            }
+
+            function mesePrecedente() {
+              meseVisualizzato--;
+
+              if (meseVisualizzato < 0) {
+                meseVisualizzato = 11;
+                annoVisualizzato--;
+              }
+
+              aggiornaTitoloMese();
+              aggiornaListaMovimenti();
+            }
+            function meseSuccessivo() {
+              meseVisualizzato++;
+
+              if (meseVisualizzato > 11) {
+                meseVisualizzato = 0;
+                annoVisualizzato++;
+              }
+
+              aggiornaTitoloMese();
+              aggiornaListaMovimenti();
+            }
+            aggiornaTitoloMese();
+            function cambiaFiltro(filtro) {
+              filtroCorrente = filtro;
+
+              document
+                .querySelectorAll(".tag")
+                .forEach((t) => t.classList.remove("active"));
+
+              const mappa = {
+                Tutti: "btnTutti",
+
+                "Da Pagare": "btnPagare",
+
+                "Da Incassare": "btnIncassare",
+
+                "Da Contabilizzare": "btnContabilizzare",
+
+                Completati: "btnCompletati",
+              };
+
+              document.getElementById(mappa[filtro]).classList.add("active");
+
+              aggiornaListaMovimenti();
+            }
+            function filtraEnti() {
+              const testo = document.getElementById("cercaEnte").value.toLowerCase();
+
+              const listaEnti = enti[categoria.value] || [];
+
+              ente.innerHTML = "";
+
+              listaEnti
+                .filter((e) => e.toLowerCase().includes(testo))
+                .forEach((e) => {
+                  const opzione = document.createElement("option");
+
+                  opzione.value = e;
+                  opzione.textContent = e;
+
+                  ente.appendChild(opzione);
+                });
+            }
+            function salvaDatiLocali() {
+              localStorage.setItem(
+                "movimentiPendenti",
+                JSON.stringify(movimentiPendenti),
+              );
+
+              localStorage.setItem(
+                "operazioniPendenti",
+                JSON.stringify(operazioniPendenti),
+              );
+            }
+            function registraOperazione(syncId, azione, movimento = null) {
+              const index = operazioniPendenti.findIndex(
+                (op) => op.data?.syncId === syncId || op.syncId === syncId,
+              );
+
+              if (index === -1) {
+                operazioniPendenti.push({
+                  syncId,
+                  azione,
+                  data: movimento,
+                });
+              } else {
+                const operazioneEsistente = operazioniPendenti[index];
+
+                if (operazioneEsistente.azione === "INSERT" && azione === "UPDATE") {
+                  operazioneEsistente.data = movimento;
+                } else if (
+                  operazioneEsistente.azione === "INSERT" &&
+                  azione === "DELETE"
+                ) {
+                  operazioniPendenti.splice(index, 1);
+                } else {
+                  operazioniPendenti[index] = {
+                    syncId,
+                    azione,
+                    data: movimento,
+                  };
+                }
+              }
+
+              salvaDatiLocali();
+            }
+            function ottimizzaOperazioniPendenti(){
+
       }
-      function formattaData(data) {
-        const d = new Date(data);
 
-        return d.toLocaleDateString("it-IT");
-      }
-      function apriMovimento(id) {
-        movimentoInModifica = id;
+              operazioniPendenti = Object.values(mappa);
 
-        const movimento = movimenti.find((m) => m.id === id);
-
-        document.getElementById("btnElimina").style.display = "block";
-
-        document.getElementById("tipoMovimento").value = movimento.tipo;
-
-        aggiornaEsiti();
-        aggiornaCategorie();
-
-        document.getElementById("categoria").value = movimento.categoria;
-
-        aggiornaEnti();
-
-        document.getElementById("ente").value = movimento.ente;
-
-        document.getElementById("importo").value = movimento.importo;
-
-        document.getElementById("dataMovimento").value =
-          movimento.dataMovimento;
-
-        document.getElementById("dataCompetenza").value =
-          movimento.dataCompetenza;
-
-        document.getElementById("pagamento").value = movimento.pagamento;
-
-        document.getElementById("esito").value = movimento.esito;
-
-        document.getElementById("note").value = movimento.note;
-
-        document.getElementById("titoloMovimento").innerText =
-          "Modifica Movimento";
-
-        showPage("nuovo");
-      }
-
-      function isCompletato(m) {
-        return (
-          m.esito === "Pagato" ||
-          m.esito === "Incassato" ||
-          m.esito === "Contabilizzato"
-        );
-      }
-
-      function toggleEsito(id) {
-        const movimento = movimenti.find((m) => m.id === id);
-
-        if (!movimento) return;
-
-        switch (movimento.tipo) {
-          case "Uscita":
-            movimento.esito =
-              movimento.esito === "Da Pagare" ? "Pagato" : "Da Pagare";
-
-            break;
-
-          case "Entrata":
-            movimento.esito =
-              movimento.esito === "Da Incassare" ? "Incassato" : "Da Incassare";
-
-            break;
-
-          case "Gestione Separata":
-            movimento.esito =
-              movimento.esito === "Da Contabilizzare"
-                ? "Contabilizzato"
-                : "Da Contabilizzare";
-
-            break;
-        }
-
-        aggiornaListaMovimenti();
-      }
-
-      document
-        .getElementById("btnElimina")
-        .addEventListener("click", function () {
-          if (movimentoInModifica === null) return;
-
-          if (!confirm("Eliminare il movimento?")) return;
-
-          movimentiPendenti = movimentiPendenti.filter(
-            (m) => m.id !== movimentoInModifica,
-          );
-
-          registraOperazione(movimento.syncId, "DELETE");
-          ottimizzaOperazioniPendenti();
-          salvaDatiLocali();
-
-          ricostruisciMovimenti();
-
-          movimentoInModifica = null;
-
-          aggiornaListaMovimenti();
-
-          showPage("movimenti");
-        });
-
-      function tornaMovimenti() {
-        showPage("movimenti");
-      }
-
-      function apriMenu() {
-        document.getElementById("menuLaterale").style.display = "block";
-      }
-
-      function chiudiMenu() {
-        document.getElementById("menuLaterale").style.display = "none";
-      }
-
-      function aggiornaTitoloMese() {
-        document.getElementById("titoloMese").innerText =
-          mesi[meseVisualizzato] + " " + annoVisualizzato;
-      }
-
-      function mesePrecedente() {
-        meseVisualizzato--;
-
-        if (meseVisualizzato < 0) {
-          meseVisualizzato = 11;
-          annoVisualizzato--;
-        }
-
-        aggiornaTitoloMese();
-        aggiornaListaMovimenti();
-      }
-      function meseSuccessivo() {
-        meseVisualizzato++;
-
-        if (meseVisualizzato > 11) {
-          meseVisualizzato = 0;
-          annoVisualizzato++;
-        }
-
-        aggiornaTitoloMese();
-        aggiornaListaMovimenti();
-      }
-      aggiornaTitoloMese();
-      function cambiaFiltro(filtro) {
-        filtroCorrente = filtro;
-
-        document
-          .querySelectorAll(".tag")
-          .forEach((t) => t.classList.remove("active"));
-
-        const mappa = {
-          Tutti: "btnTutti",
-
-          "Da Pagare": "btnPagare",
-
-          "Da Incassare": "btnIncassare",
-
-          "Da Contabilizzare": "btnContabilizzare",
-
-          Completati: "btnCompletati",
-        };
-
-        document.getElementById(mappa[filtro]).classList.add("active");
-
-        aggiornaListaMovimenti();
-      }
-      function filtraEnti() {
-        const testo = document.getElementById("cercaEnte").value.toLowerCase();
-
-        const listaEnti = enti[categoria.value] || [];
-
-        ente.innerHTML = "";
-
-        listaEnti
-          .filter((e) => e.toLowerCase().includes(testo))
-          .forEach((e) => {
-            const opzione = document.createElement("option");
-
-            opzione.value = e;
-            opzione.textContent = e;
-
-            ente.appendChild(opzione);
-          });
-      }
-      function salvaDatiLocali() {
-        localStorage.setItem(
-          "movimentiPendenti",
-          JSON.stringify(movimentiPendenti),
-        );
-
-        localStorage.setItem(
-          "operazioniPendenti",
-          JSON.stringify(operazioniPendenti),
-        );
-      }
-      function registraOperazione(syncId, azione, movimento = null) {
-        const index = operazioniPendenti.findIndex(
-          (op) => op.data?.syncId === syncId || op.syncId === syncId,
-        );
-
-        if (index === -1) {
-          operazioniPendenti.push({
-            syncId,
-            azione,
-            data: movimento,
-          });
-        } else {
-          const operazioneEsistente = operazioniPendenti[index];
-
-          if (operazioneEsistente.azione === "INSERT" && azione === "UPDATE") {
-            operazioneEsistente.data = movimento;
-          } else if (
-            operazioneEsistente.azione === "INSERT" &&
-            azione === "DELETE"
-          ) {
-            operazioniPendenti.splice(index, 1);
-          } else {
-            operazioniPendenti[index] = {
-              syncId,
-              azione,
-              data: movimento,
-            };
-          }
-        }
-
-        salvaDatiLocali();
-      }
-      function ottimizzaOperazioniPendenti() {
-        const mappa = {};
-
-        operazioniPendenti.forEach((op) => {
-          const chiave = op.data?.syncId || op.syncId || op.id;
-
-          mappa[chiave] = op;
-        });
-
-        operazioniPendenti = Object.values(mappa);
-
-        salvaDatiLocali();
-      }
-      function mostraOperazioniPendenti() {
-        alert(JSON.stringify(operazioniPendenti, null, 2));
-      }
+              salvaDatiLocali();
+            }
+            function mostraOperazioniPendenti() {
+              alert(JSON.stringify(operazioniPendenti, null, 2));
+            }
     </script>
   </body>
 </html>
