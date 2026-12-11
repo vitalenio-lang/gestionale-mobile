@@ -977,7 +977,7 @@
         document.getElementById("note").value = "";
 
         document.getElementById("btnElimina").style.display = "none";
-        origine: "mobile"
+
         showPage("nuovo");
       }
 
@@ -1042,6 +1042,8 @@
             note: document.getElementById("note").value,
 
             syncId: null,
+
+            origine: "mobile",
           };
 
           if (movimentoInModifica === null) {
@@ -1052,13 +1054,7 @@
             movimentiPendenti.push(movimento);
             salvaDatiLocali();
 
-            operazioniPendenti.push({
-              azione: "INSERT",
-
-              tempId: movimento.id,
-
-              data: movimento,
-            });
+            registraOperazione(movimento.syncId, "INSERT", movimento);
             ottimizzaOperazioniPendenti();
             localStorage.setItem(
               "operazioniPendenti",
@@ -1082,14 +1078,7 @@
               movimentiPendenti[idxPendente] = movimento;
             }
 
-            operazioniPendenti.push({
-              azione: "UPDATE",
-
-              id: movimento.id,
-
-              data: movimento,
-            });
-            
+            registraOperazione(movimento.syncId, "UPDATE", movimento);
             ottimizzaOperazioniPendenti();
             salvaDatiLocali();
           }
@@ -1362,11 +1351,7 @@
             (m) => m.id !== movimentoInModifica,
           );
 
-          operazioniPendenti.push({
-            azione: "DELETE",
-
-            id: movimentoInModifica,
-          });
+          registraOperazione(movimento.syncId, "DELETE");
           ottimizzaOperazioniPendenti();
           salvaDatiLocali();
 
@@ -1470,6 +1455,38 @@
           "operazioniPendenti",
           JSON.stringify(operazioniPendenti),
         );
+      }
+      function registraOperazione(syncId, azione, movimento = null) {
+        const index = operazioniPendenti.findIndex(
+          (op) => op.data?.syncId === syncId || op.syncId === syncId,
+        );
+
+        if (index === -1) {
+          operazioniPendenti.push({
+            syncId,
+            azione,
+            data: movimento,
+          });
+        } else {
+          const operazioneEsistente = operazioniPendenti[index];
+
+          if (operazioneEsistente.azione === "INSERT" && azione === "UPDATE") {
+            operazioneEsistente.data = movimento;
+          } else if (
+            operazioneEsistente.azione === "INSERT" &&
+            azione === "DELETE"
+          ) {
+            operazioniPendenti.splice(index, 1);
+          } else {
+            operazioniPendenti[index] = {
+              syncId,
+              azione,
+              data: movimento,
+            };
+          }
+        }
+
+        salvaDatiLocali();
       }
       function ottimizzaOperazioniPendenti() {
         const mappa = {};
