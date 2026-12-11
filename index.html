@@ -1040,12 +1040,14 @@
             esito: document.getElementById("esito").value,
 
             note: document.getElementById("note").value,
-          };
 
-          movimento.id = movimenti.length;
+            syncId: null,
+          };
 
           if (movimentoInModifica === null) {
             movimento.id = movimenti.length;
+
+            movimento.syncId = "mob_" + Date.now();
 
             movimentiPendenti.push(movimento);
             salvaDatiLocali();
@@ -1066,6 +1068,10 @@
             ricostruisciMovimenti();
           } else {
             movimento.id = movimentoInModifica;
+
+            movimento.syncId =
+              movimenti.find((m) => m.id === movimentoInModifica)?.syncId ||
+              null;
 
             const idxPendente = movimentiPendenti.findIndex(
               (m) => m.id === movimentoInModifica,
@@ -1462,6 +1468,9 @@
           "operazioniPendenti",
           JSON.stringify(operazioniPendenti),
         );
+      }
+      function ottimizzaOperazioniPendenti() {
+        console.log("Operazioni:", operazioniPendenti.length);
       }
       function mostraOperazioniPendenti() {
         alert(JSON.stringify(operazioniPendenti, null, 2));
