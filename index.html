@@ -1059,6 +1059,7 @@
 
               data: movimento,
             });
+            ottimizzaOperazioniPendenti();
             localStorage.setItem(
               "operazioniPendenti",
               JSON.stringify(operazioniPendenti),
@@ -1088,7 +1089,8 @@
 
               data: movimento,
             });
-
+            
+            ottimizzaOperazioniPendenti();
             salvaDatiLocali();
           }
           ricostruisciMovimenti();
@@ -1365,7 +1367,7 @@
 
             id: movimentoInModifica,
           });
-
+          ottimizzaOperazioniPendenti();
           salvaDatiLocali();
 
           ricostruisciMovimenti();
@@ -1470,7 +1472,17 @@
         );
       }
       function ottimizzaOperazioniPendenti() {
-        console.log("Operazioni:", operazioniPendenti.length);
+        const mappa = {};
+
+        operazioniPendenti.forEach((op) => {
+          const chiave = op.data?.syncId || op.syncId || op.id;
+
+          mappa[chiave] = op;
+        });
+
+        operazioniPendenti = Object.values(mappa);
+
+        salvaDatiLocali();
       }
       function mostraOperazioniPendenti() {
         alert(JSON.stringify(operazioniPendenti, null, 2));
