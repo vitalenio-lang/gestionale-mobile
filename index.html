@@ -416,6 +416,7 @@
         <div class="filtri">
           <button onclick="mostraOperazioniPendenti()">Debug Sync</button>
           <button onclick="resetSync()">Reset Sync</button>
+          <button onclick="testOneDrive()">Test OneDrive</button>
           <button
             id="btnTutti"
             class="tag active"
@@ -1044,6 +1045,8 @@
 
             syncId: null,
 
+            dbId: null,
+
             origine: "mobile",
           };
 
@@ -1510,6 +1513,17 @@
         localStorage.removeItem("movimentiPendenti");
 
         alert("Sync azzerata");
+      }
+      async function testOneDrive() {
+        try {
+          const response = await fetch("INCOLLA_QUI_URL_COMPLETO");
+
+          const testo = await response.text();
+
+          alert(testo.substring(0, 200));
+        } catch (err) {
+          alert("Errore: " + err.message);
+        }
       }
     </script>
   </body>
