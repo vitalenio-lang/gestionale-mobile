@@ -1499,8 +1499,17 @@
       function ottimizzaOperazioniPendenti() {}
 
       function mostraOperazioniPendenti() {
-        alert(JSON.stringify(operazioniPendenti, null, 2));
+        const syncJson = {
+          versione: 1,
+
+          ultimaModifica: new Date().toISOString(),
+
+          operazioni: operazioniPendenti,
+        };
+
+        alert(JSON.stringify(syncJson, null, 2));
       }
+
       function resetSync() {
         operazioniPendenti = [];
 
