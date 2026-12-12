@@ -531,7 +531,7 @@
 
         <div class="form-group">
           <label>Pagamento</label>
-          <select id="pagamento">
+          <select id="TipoPagamento">
             <option>Addebito in Conto</option>
             <option>Bonifico</option>
             <option>Carta Bancomat</option>
@@ -875,7 +875,7 @@
         dataMovimento: "2026-12-10",
         dataCompetenza: "2026-12-15",
         ente: "Vodafone",
-        pagamento: "Addebito in Conto",
+        TipoPagamento: "Addebito in Conto",
         esito: "Da Pagare",
         note: "",
       });
@@ -888,7 +888,7 @@
         dataMovimento: "2026-12-12",
         dataCompetenza: "2026-12-15",
         ente: "Unicredit",
-        pagamento: "Addebito in Conto",
+        TipoPagamento: "Addebito in Conto",
         esito: "Da Pagare",
         note: "",
       });
@@ -1037,7 +1037,7 @@
 
             ente: document.getElementById("ente").value,
 
-            pagamento: document.getElementById("pagamento").value,
+            TipoPagamento: document.getElementById("TipoPagamento").value,
 
             esito: document.getElementById("esito").value,
 
@@ -1234,7 +1234,7 @@
 
                   <div class="riga grigio">
                       <span>${m.esito}</span>
-                      <span>${m.pagamento}</span>
+                      <span>${m.TipoPagamento}</span>
                   </div>
 
               </div>
@@ -1287,7 +1287,7 @@
         document.getElementById("dataCompetenza").value =
           movimento.dataCompetenza;
 
-        document.getElementById("pagamento").value = movimento.pagamento;
+        document.getElementById("TipoPagamento").value = movimento.TipoPagamento;
 
         document.getElementById("esito").value = movimento.esito;
 
