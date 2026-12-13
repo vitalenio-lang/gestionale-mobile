@@ -831,36 +831,8 @@
       let meseVisualizzato = 11;
       let annoVisualizzato = 2026;
 
-      function ricostruisciMovimenti() {
-        movimenti = [...movimentiDatabase, ...movimentiPendenti];
-      }
-      movimentiDatabase.push({
-        id: 0,
-        tipo: "Uscita",
-        categoria: "Spese Telefoniche",
-        importo: 58,
-        dataMovimento: "2026-12-10",
-        dataCompetenza: "2026-12-15",
-        ente: "Vodafone",
-        TipoPagamento: "Addebito in Conto",
-        esito: "Da Pagare",
-        note: "",
-      });
-
-      movimentiDatabase.push({
-        id: 1,
-        tipo: "Uscita",
-        categoria: "Spese Casa",
-        importo: 816,
-        dataMovimento: "2026-12-12",
-        dataCompetenza: "2026-12-15",
-        ente: "Unicredit",
-        TipoPagamento: "Addebito in Conto",
-        esito: "Da Pagare",
-        note: "",
-      });
-
-      ricostruisciMovimenti();
+     
+      
       aggiornaListaMovimenti();
 
       const categoria = document.getElementById("categoria");
@@ -1026,7 +998,7 @@
 
             registraOperazione(movimento.syncId, "INSERT", movimento);
 
-            ricostruisciMovimenti();
+            
           } else {
             movimento.id = movimentoInModifica;
 
@@ -1046,7 +1018,7 @@
             ottimizzaOperazioniPendenti();
             salvaDatiLocali();
           }
-          ricostruisciMovimenti();
+          
           aggiornaListaMovimenti();
           showPage("movimenti");
         });
@@ -1325,7 +1297,7 @@
 
           salvaDatiLocali();
 
-          ricostruisciMovimenti();
+          
 
           movimentoInModifica = null;
 
