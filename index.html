@@ -832,7 +832,7 @@
       let annoVisualizzato = 2026;
 
      
-      
+      ricostruisciMovimenti();
       aggiornaListaMovimenti();
 
       const categoria = document.getElementById("categoria");
@@ -990,9 +990,10 @@
           };
 
           if (movimentoInModifica === null) {
-            movimento.id = movimenti.length;
+            const nuovoId = Date.now();
 
-            movimento.syncId = "mob_" + Date.now();
+            movimento.id = nuovoId;
+            movimento.syncId = "mob_" + nuovoId;
 
             movimentiPendenti.push(movimento);
 
@@ -1202,6 +1203,9 @@
         return d.toLocaleDateString("it-IT");
       }
       function apriMovimento(id) {
+
+        alert("ID cliccato = " + id);
+
         movimentoInModifica = id;
 
         const movimento = movimenti.find((m) => m.id === id);
@@ -1399,14 +1403,11 @@
         );
       }
       function registraOperazione(syncId, azione, movimento = null) {
-        alert(JSON.stringify(operazioniPendenti, null, 2));
-
+      
         const index = operazioniPendenti.findIndex(
           (op) => op.data?.syncId === syncId || op.syncId === syncId,
         );
-
-        alert("SYNCID=" + syncId + "\nINDEX=" + index);
-
+      
         if (index === -1) {
           operazioniPendenti.push({
             syncId,
