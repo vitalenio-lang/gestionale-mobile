@@ -1018,7 +1018,7 @@
             ottimizzaOperazioniPendenti();
             salvaDatiLocali();
           }
-          
+          ricostruisciMovimenti();
           aggiornaListaMovimenti();
           showPage("movimenti");
         });
@@ -1226,7 +1226,7 @@
         document.getElementById("dataCompetenza").value =
           movimento.dataCompetenza;
 
-        document.getElementById("Pagamento").value = movimento.TipoPagamento;
+        document.getElementById("TipoPagamento").value = movimento.TipoPagamento;
 
         document.getElementById("esito").value = movimento.esito;
 
@@ -1300,7 +1300,7 @@
           
 
           movimentoInModifica = null;
-
+          ricostruisciMovimenti();
           aggiornaListaMovimenti();
 
           showPage("movimenti");
@@ -1431,11 +1431,13 @@
             };
           }
         }
-        
+        ricostruisciMovimenti();
         salvaDatiLocali();
       }
       function ottimizzaOperazioniPendenti() {}
-
+      function ricostruisciMovimenti() {
+          movimenti = [...movimentiDatabase, ...movimentiPendenti];
+        }
       function mostraOperazioniPendenti() {
         const syncJson = {
           versione: 1,
