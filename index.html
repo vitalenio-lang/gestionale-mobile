@@ -998,7 +998,7 @@
 
             registraOperazione(movimento.syncId, "INSERT", movimento);
 
-            
+            ricostruisciMovimenti();
           } else {
             movimento.id = movimentoInModifica;
 
@@ -1017,8 +1017,9 @@
             registraOperazione(movimento.syncId, "UPDATE", movimento);
             ottimizzaOperazioniPendenti();
             salvaDatiLocali();
+            ricostruisciMovimenti();
           }
-          ricostruisciMovimenti();
+          
           aggiornaListaMovimenti();
           showPage("movimenti");
         });
@@ -1296,8 +1297,7 @@
           }
 
           salvaDatiLocali();
-
-          
+               
 
           movimentoInModifica = null;
           ricostruisciMovimenti();
