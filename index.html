@@ -1505,24 +1505,31 @@
       const msalInstance =
         new msal.PublicClientApplication(msalConfig);
 
-      (async () => {
+      async function inizializzaMicrosoft() {
 
-          await msalInstance.initialize();
+        await msalInstance.initialize();
 
-          const response =
-            await msalInstance.handleRedirectPromise();
+        const result =
+          await msalInstance.handleRedirectPromise();
 
-          console.log(
-            "HANDLE REDIRECT:",
-            response
-          );
+        console.log("RESULT:", result);
 
-          console.log(
-            "ACCOUNTS:",
-            msalInstance.getAllAccounts()
-          );
+        const accounts =
+          msalInstance.getAllAccounts();
 
-        })();
+        console.log("ACCOUNTS:", accounts);
+
+        if (accounts.length > 0) {
+
+          document.getElementById(
+            "utenteMicrosoft"
+          ).innerText =
+            "Connesso come: " +
+            accounts[0].username;
+        }
+      }
+
+      inizializzaMicrosoft();
 
       document
         .getElementById("btnLoginMicrosoft")
@@ -1530,45 +1537,12 @@
 
       async function loginMicrosoft() {
 
-        try {
-
-          await msalInstance.initialize();
-
-          const response = await msalInstance.handleRedirectPromise();
-
-          console.log("Redirect Response:", response);
-
-          /* const loginResponse =
-            await msalInstance.loginPopup({
-              scopes: [
-                "User.Read",
-                "Files.ReadWrite"
-              ]
-            }); */
-            await msalInstance.loginRedirect({
-            scopes: [
-              "User.Read",
-              "Files.ReadWrite"
-            ]
-          });
-
-          /* document.getElementById(
-            "utenteMicrosoft"
-          ).innerText =
-            "Connesso come: " +
-            loginResponse.account.username;
-
-          console.log(loginResponse); */
-
-        } catch (err) {
-
-          console.error(err);
-
-          alert(
-            "Errore login Microsoft: " +
-            err.message
-          );
-        }
+        await msalInstance.loginRedirect({
+          scopes: [
+            "User.Read",
+            "Files.ReadWrite"
+          ]
+        });
       }
   </script>
   
