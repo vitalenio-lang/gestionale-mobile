@@ -1515,6 +1515,10 @@
 
           await msalInstance.initialize();
 
+          const response = await msalInstance.handleRedirectPromise();
+
+          console.log("Redirect Response:", response);
+
           const loginResponse =
             await msalInstance.loginPopup({
               scopes: [
