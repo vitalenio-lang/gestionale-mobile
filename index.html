@@ -319,7 +319,17 @@
       </div>
 
       <div class="section-title">Prossime Scadenze</div>
-
+      <button id="btnLoginMicrosoft" class="btn" style="margin-top:20px;">
+        🔑 Login Microsoft
+      </button>
+      
+      <div id="utenteMicrosoft" style="
+              margin-top:10px;
+              text-align:center;
+              font-weight:bold;
+              color:#2f6ea5;
+          ">
+      </div>
     </div>
   </div>
 
@@ -1488,7 +1498,52 @@
         alert("Errore: " + err.message);
       }
     }
+    const msalConfig = {
+        auth: {
+          clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
+          redirectUri: "https://vitalenio-lang.github.io/gestionale-mobile/"
+        }
+      };
+
+      const msalInstance =
+        new msal.PublicClientApplication(msalConfig);
+
+      document
+        .getElementById("btnLoginMicrosoft")
+        .addEventListener("click", loginMicrosoft);
+
+      async function loginMicrosoft() {
+
+        try {
+
+          const loginResponse =
+            await msalInstance.loginPopup({
+              scopes: [
+                "User.Read",
+                "Files.ReadWrite"
+              ]
+            });
+
+          document.getElementById(
+            "utenteMicrosoft"
+          ).innerText =
+            "Connesso come: " +
+            loginResponse.account.username;
+
+          console.log(loginResponse);
+
+        } catch (err) {
+
+          console.error(err);
+
+          alert(
+            "Errore login Microsoft: " +
+            err.message
+          );
+        }
+      }
   </script>
+  <script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
 </body>
 
 </html>
