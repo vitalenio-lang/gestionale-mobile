@@ -1505,6 +1505,25 @@
       const msalInstance =
         new msal.PublicClientApplication(msalConfig);
 
+      (async () => {
+
+          await msalInstance.initialize();
+
+          const response =
+            await msalInstance.handleRedirectPromise();
+
+          console.log(
+            "HANDLE REDIRECT:",
+            response
+          );
+
+          console.log(
+            "ACCOUNTS:",
+            msalInstance.getAllAccounts()
+          );
+
+        })();
+
       document
         .getElementById("btnLoginMicrosoft")
         .addEventListener("click", loginMicrosoft);
