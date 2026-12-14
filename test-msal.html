@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <title>Test MSAL</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@latest/lib/msal-browser.min.js"></script>
+</head>
+
+<body>
+
+    <button id="login">LOGIN MICROSOFT</button>
+
+    <pre id="risultato"></pre>
+
+    <script>
+
+        const msalConfig = {
+            auth: {
+                clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
+                redirectUri: "https://vitalenio-lang.github.io/gestionale-mobile/test-msal.html"
+            }
+        };
+
+        const msalInstance =
+            new msal.PublicClientApplication(msalConfig);
+
+        (async () => {
+
+            await msalInstance.initialize();
+
+            const result =
+                await msalInstance.handleRedirectPromise();
+
+            console.log("RESULT", result);
+
+            const accounts =
+                msalInstance.getAllAccounts();
+
+            console.log("ACCOUNTS", accounts);
+
+            document.getElementById("risultato").textContent =
+                JSON.stringify(accounts, null, 2);
+
+        })();
+
+        document.getElementById("login")
+            .addEventListener("click", async () => {
+
+                await msalInstance.loginRedirect({
+                    scopes: ["User.Read"]
+                });
+
+            });
+
+    </script>
+
+</body>
+
+</html>
