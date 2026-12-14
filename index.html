@@ -1513,6 +1513,8 @@
 
         try {
 
+          await msalInstance.initialize();
+
           const loginResponse =
             await msalInstance.loginPopup({
               scopes: [
