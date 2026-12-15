@@ -29,6 +29,10 @@
         const msalInstance =
             new msal.PublicClientApplication(msalConfig);
 
+        const inizializzazioneMsal =
+            msalInstance.initialize();
+
+
         const risultato =
             document.getElementById("risultato");
 
@@ -158,7 +162,7 @@
 
         async function avviaTest() {
             try {
-                await msalInstance.initialize();
+                await inizializzazioneMsal;
 
                 btnLogin.disabled = false;
 
