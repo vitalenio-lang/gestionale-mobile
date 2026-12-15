@@ -101,12 +101,49 @@
 
         btnLogin.addEventListener("click", async function () {
             try {
-              await msalInstance.loginRedirect({
-                    scopes: [
-                        "User.Read",
-                        "Files.ReadWrite"
-                    ]
-                });
+                await inizializzazioneMsal;
+
+                risultato.textContent =
+                    "Accesso Microsoft in corso...";
+
+                const loginResponse =
+                    await msalInstance.loginPopup({
+                        scopes: [
+                            "User.Read",
+                            "Files.ReadWrite"
+                        ]
+                    });
+
+                if (!loginResponse.account) {
+                    throw new Error(
+                        "Microsoft non ha restituito l'account."
+                    );
+                }
+
+                risultato.textContent =
+                    "Caricamento movimenti in corso...";
+
+                const movimenti =
+                    await caricaMovimentiDaOneDrive(
+                        loginResponse.account
+                    );
+
+                console.log(
+                    "MOVIMENTI CARICATI:",
+                    movimenti.length
+                );
+
+                risultato.textContent =
+                    "Movimenti caricati: " +
+                    movimenti.length +
+                    "\n\nPrimo movimento:\n" +
+                    JSON.stringify(
+                        movimenti[0],
+                        null,
+                        2
+                    );
+
+                btnLogin.style.display = "none";
 
             } catch (err) {
                 console.error(
