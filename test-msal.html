@@ -16,15 +16,15 @@
 
     <script>
         const msalConfig = {
-                auth: {
-                    clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
-                    redirectUri: "https://vitalenio-lang.github.io/gestionale-mobile/test-msal.html"
-                },
+            auth: {
+                clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
+                redirectUri: "https://vitalenio-lang.github.io/gestionale-mobile/test-msal.html"
+            },
 
-                cache: {
-                    cacheLocation: "localStorage"
-                }
-            };
+            cache: {
+                cacheLocation: "localStorage"
+            }
+        };
 
         const msalInstance =
             new msal.PublicClientApplication(msalConfig);
@@ -35,37 +35,7 @@
         const btnLogin =
             document.getElementById("login");
 
-        /*
-         * Inizializziamo MSAL una sola volta.
-         * Questa Promise viene attesa sia all'avvio sia al click.
-         */
-        const inizializzazioneMsal = (async function () {
-            await msalInstance.initialize();
-
-            return await msalInstance.handleRedirectPromise();
-        })();
-
-        /*
-         * Il click viene registrato subito.
-         * Non è più posizionato dopo un possibile "return".
-         */
-        btnLogin.addEventListener("click", async function () {
-            try {
-                await inizializzazioneMsal;
-
-                await msalInstance.loginRedirect({
-                    scopes: [
-                        "User.Read",
-                        "Files.ReadWrite"
-                    ]
-                });
-            } catch (err) {
-                console.error("ERRORE LOGIN:", err);
-
-                risultato.textContent =
-                    "Errore login: " + err.message;
-            }
-        });
+        btnLogin.disabled = true;
 
         async function caricaMovimentiDaOneDrive(account) {
             const tokenResponse =
@@ -99,34 +69,82 @@
             return await response.json();
         }
 
+        async function visualizzaMovimenti(account) {
+            risultato.textContent =
+                "Caricamento movimenti in corso...";
+
+            const movimenti =
+                await caricaMovimentiDaOneDrive(account);
+
+            console.log(
+                "MOVIMENTI CARICATI:",
+                movimenti.length
+            );
+
+            console.log(
+                "PRIMO MOVIMENTO:",
+                movimenti[0]
+            );
+
+            risultato.textContent =
+                "Movimenti caricati: " +
+                movimenti.length +
+                "\n\nPrimo movimento:\n" +
+                JSON.stringify(
+                    movimenti[0],
+                    null,
+                    2
+                );
+
+            btnLogin.style.display = "none";
+        }
+
+        btnLogin.addEventListener("click", async function () {
+            try {
+                const loginResponse =
+                    await msalInstance.loginPopup({
+                        scopes: [
+                            "User.Read",
+                            "Files.ReadWrite"
+                        ]
+                    });
+
+                if (!loginResponse.account) {
+                    throw new Error(
+                        "Microsoft non ha restituito l'account."
+                    );
+                }
+
+                await visualizzaMovimenti(
+                    loginResponse.account
+                );
+
+            } catch (err) {
+                console.error(
+                    "ERRORE LOGIN:",
+                    err
+                );
+
+                risultato.textContent =
+                    "Errore login: " + err.message;
+            }
+        });
+
         async function avviaTest() {
             try {
-                const redirectResult =
-                    await inizializzazioneMsal;
+                await msalInstance.initialize();
 
-                console.log(
-                    "RISULTATO REDIRECT:",
-                    redirectResult
-                );
+                btnLogin.disabled = false;
 
                 const accounts =
                     msalInstance.getAllAccounts();
 
-                const account =
-                    redirectResult?.account ||
-                    accounts[0];
-
                 console.log(
-                    "RISULTATO REDIRECT:",
-                    redirectResult
+                    "ACCOUNT DISPONIBILI:",
+                    accounts
                 );
 
-                console.log(
-                    "ACCOUNT SELEZIONATO:",
-                    account
-                );
-
-                if (!account) {
+                if (accounts.length === 0) {
                     risultato.textContent =
                         "Effettua il login Microsoft.";
 
@@ -134,35 +152,9 @@
                     return;
                 }
 
-                risultato.textContent =
-                    "Caricamento movimenti in corso...";
-
-                const movimenti =
-                    await caricaMovimentiDaOneDrive(
-                        account
-                    );
-
-                console.log(
-                    "MOVIMENTI CARICATI:",
-                    movimenti.length
+                await visualizzaMovimenti(
+                    accounts[0]
                 );
-
-                console.log(
-                    "PRIMO MOVIMENTO:",
-                    movimenti[0]
-                );
-
-                risultato.textContent =
-                    "Movimenti caricati: " +
-                    movimenti.length +
-                    "\n\nPrimo movimento:\n" +
-                    JSON.stringify(
-                        movimenti[0],
-                        null,
-                        2
-                    );
-
-                btnLogin.style.display = "none";
 
             } catch (err) {
                 console.error(
@@ -172,6 +164,8 @@
 
                 risultato.textContent =
                     "Errore: " + err.message;
+
+                btnLogin.disabled = false;
             }
         }
 
