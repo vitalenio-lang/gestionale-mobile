@@ -16,11 +16,15 @@
 
     <script>
         const msalConfig = {
-            auth: {
-                clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
-                redirectUri: "https://vitalenio-lang.github.io/gestionale-mobile/test-msal.html"
-            }
-        };
+                auth: {
+                    clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
+                    redirectUri: "https://vitalenio-lang.github.io/gestionale-mobile/test-msal.html"
+                },
+
+                cache: {
+                    cacheLocation: "localStorage"
+                }
+            };
 
         const msalInstance =
             new msal.PublicClientApplication(msalConfig);
@@ -108,12 +112,21 @@
                 const accounts =
                     msalInstance.getAllAccounts();
 
+                const account =
+                    redirectResult?.account ||
+                    accounts[0];
+
                 console.log(
-                    "ACCOUNT DISPONIBILI:",
-                    accounts
+                    "RISULTATO REDIRECT:",
+                    redirectResult
                 );
 
-                if (accounts.length === 0) {
+                console.log(
+                    "ACCOUNT SELEZIONATO:",
+                    account
+                );
+
+                if (!account) {
                     risultato.textContent =
                         "Effettua il login Microsoft.";
 
@@ -126,7 +139,7 @@
 
                 const movimenti =
                     await caricaMovimentiDaOneDrive(
-                        accounts[0]
+                        account
                     );
 
                 console.log(
