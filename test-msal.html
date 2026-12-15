@@ -10,12 +10,11 @@
 
 <body>
 
-    <button id="login">LOGIN MICROSOFT</button>
+    <button id="login" type="button">LOGIN MICROSOFT</button>
 
-    <pre id="risultato"></pre>
+    <pre id="risultato">Inizializzazione...</pre>
 
     <script>
-
         const msalConfig = {
             auth: {
                 clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
@@ -26,111 +25,144 @@
         const msalInstance =
             new msal.PublicClientApplication(msalConfig);
 
-        async function caricaMovimentiDaOneDrive() {
+        const risultato =
+            document.getElementById("risultato");
 
+        const btnLogin =
+            document.getElementById("login");
+
+        /*
+         * Inizializziamo MSAL una sola volta.
+         * Questa Promise viene attesa sia all'avvio sia al click.
+         */
+        const inizializzazioneMsal = (async function () {
+            await msalInstance.initialize();
+
+            return await msalInstance.handleRedirectPromise();
+        })();
+
+        /*
+         * Il click viene registrato subito.
+         * Non è più posizionato dopo un possibile "return".
+         */
+        btnLogin.addEventListener("click", async function () {
+            try {
+                await inizializzazioneMsal;
+
+                await msalInstance.loginRedirect({
+                    scopes: [
+                        "User.Read",
+                        "Files.ReadWrite"
+                    ]
+                });
+            } catch (err) {
+                console.error("ERRORE LOGIN:", err);
+
+                risultato.textContent =
+                    "Errore login: " + err.message;
+            }
+        });
+
+        async function caricaMovimentiDaOneDrive(account) {
             const tokenResponse =
                 await msalInstance.acquireTokenSilent({
-                    account: msalInstance.getAllAccounts()[0],
-                    scopes: ["Files.ReadWrite"]
+                    account: account,
+                    scopes: [
+                        "User.Read",
+                        "Files.ReadWrite"
+                    ]
                 });
 
-            const response =
-                await fetch(
-                    "https://graph.microsoft.com/v1.0/me/drive/root:/DATABASE/GestioneSpese/Sync/movimenti.json:/content",
-                    {
-                        headers: {
-                            Authorization:
-                                "Bearer " +
-                                tokenResponse.accessToken
-                        }
+            const response = await fetch(
+                "https://graph.microsoft.com/v1.0/me/drive/root:/DATABASE/GestioneSpese/Sync/movimenti.json:/content",
+                {
+                    headers: {
+                        Authorization:
+                            "Bearer " + tokenResponse.accessToken
                     }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Errore lettura movimenti.json: " +
+                    response.status +
+                    " " +
+                    response.statusText
                 );
+            }
 
             return await response.json();
         }
 
-
-
-        (async () => {
-
-            await msalInstance.initialize();
-
-            const result =
-                await msalInstance.handleRedirectPromise();
-
-            console.log("RESULT", result);
-
-            const accounts =
-                msalInstance.getAllAccounts();
-
-            if (accounts.length === 0) {
-
-                document.getElementById("risultato").textContent =
-                    "Effettua il login Microsoft";
-
-                return;
-            }
-
+        async function avviaTest() {
             try {
-
-                const tokenResponse =
-                    await msalInstance.acquireTokenSilent({
-                        account: accounts[0],
-                        scopes: ["User.Read"]
-                    });
-
-                const response = await fetch(
-                    "https://graph.microsoft.com/v1.0/me",
-                    {
-                        headers: {
-                            Authorization:
-                                "Bearer " +
-                                tokenResponse.accessToken
-                        }
-                    }
-                );
-
-                const me =
-                    await response.json();
-
-                console.log("GRAPH", me);
-
-                const movimenti =
-                    await caricaMovimentiDaOneDrive();
+                const redirectResult =
+                    await inizializzazioneMsal;
 
                 console.log(
-                    "MOVIMENTI:",
+                    "RISULTATO REDIRECT:",
+                    redirectResult
+                );
+
+                const accounts =
+                    msalInstance.getAllAccounts();
+
+                console.log(
+                    "ACCOUNT DISPONIBILI:",
+                    accounts
+                );
+
+                if (accounts.length === 0) {
+                    risultato.textContent =
+                        "Effettua il login Microsoft.";
+
+                    btnLogin.style.display = "inline-block";
+                    return;
+                }
+
+                risultato.textContent =
+                    "Caricamento movimenti in corso...";
+
+                const movimenti =
+                    await caricaMovimentiDaOneDrive(
+                        accounts[0]
+                    );
+
+                console.log(
+                    "MOVIMENTI CARICATI:",
                     movimenti.length
                 );
 
-                document.getElementById("risultato").textContent =
+                console.log(
+                    "PRIMO MOVIMENTO:",
+                    movimenti[0]
+                );
+
+                risultato.textContent =
+                    "Movimenti caricati: " +
+                    movimenti.length +
+                    "\n\nPrimo movimento:\n" +
                     JSON.stringify(
                         movimenti[0],
                         null,
                         2
                     );
 
+                btnLogin.style.display = "none";
+
             } catch (err) {
+                console.error(
+                    "ERRORE AVVIO:",
+                    err
+                );
 
-                console.error(err);
-
-                document.getElementById("risultato").textContent =
-                    err.message;
+                risultato.textContent =
+                    "Errore: " + err.message;
             }
+        }
 
-            document.getElementById("login")
-                .addEventListener("click", async () => {
-
-                    await msalInstance.loginRedirect({
-                        scopes: [
-                            "User.Read",
-                            "Files.ReadWrite"
-                        ]
-                    });
-
-                });
-        })();
-
+        avviaTest();
     </script>
 
 </body>
