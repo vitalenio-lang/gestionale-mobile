@@ -101,23 +101,12 @@
 
         btnLogin.addEventListener("click", async function () {
             try {
-                const loginResponse =
-                    await msalInstance.loginPopup({
-                        scopes: [
-                            "User.Read",
-                            "Files.ReadWrite"
-                        ]
-                    });
-
-                if (!loginResponse.account) {
-                    throw new Error(
-                        "Microsoft non ha restituito l'account."
-                    );
-                }
-
-                await visualizzaMovimenti(
-                    loginResponse.account
-                );
+              await msalInstance.loginRedirect({
+                    scopes: [
+                        "User.Read",
+                        "Files.ReadWrite"
+                    ]
+                });
 
             } catch (err) {
                 console.error(
