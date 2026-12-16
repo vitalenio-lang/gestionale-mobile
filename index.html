@@ -1258,7 +1258,11 @@
 
           break;
       }
-
+      registraOperazione(
+        movimento.syncId,
+        "UPDATE",
+        movimento
+      );
       aggiornaListaMovimenti();
       aggiornaHome();
     }
