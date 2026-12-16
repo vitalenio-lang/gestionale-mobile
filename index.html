@@ -322,7 +322,7 @@
       <button id="btnLoginMicrosoft" class="btn" style="margin-top:20px;">
         🔑 Login Microsoft
       </button>
-      
+
       <div id="utenteMicrosoft" style="
               margin-top:10px;
               text-align:center;
@@ -497,9 +497,9 @@
   </div>
 
   <button id="fab" class="fab" onclick="nuovoMovimento()">+</button>
- 
 
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.30.0/lib/msal-browser.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.30.0/lib/msal-browser.min.js"></script>
   <script>
     const mesi = [
       "Gennaio",
@@ -1428,19 +1428,19 @@
     }
     function aggiornaHome() {
 
-        const totaleEntrate = movimenti
-          .filter(m => m.tipo === "Entrata")
-          .reduce((tot, m) => tot + Number(m.importo || 0), 0);
+      const totaleEntrate = movimenti
+        .filter(m => m.tipo === "Entrata")
+        .reduce((tot, m) => tot + Number(m.importo || 0), 0);
 
-        const totaleUscite = movimenti
-          .filter(m => m.tipo === "Uscita")
-          .reduce((tot, m) => tot + Number(m.importo || 0), 0);
+      const totaleUscite = movimenti
+        .filter(m => m.tipo === "Uscita")
+        .reduce((tot, m) => tot + Number(m.importo || 0), 0);
 
-        const totaleDaPagare = movimenti
-          .filter(m => m.esito === "Da Pagare")
-          .reduce((tot, m) => tot + Number(m.importo || 0), 0);
+      const totaleDaPagare = movimenti
+        .filter(m => m.esito === "Da Pagare")
+        .reduce((tot, m) => tot + Number(m.importo || 0), 0);
 
-        const saldoBuddy = movimenti
+      const saldoBuddy = movimenti
         .filter(m =>
           m.tipo === "Gestione Separata" &&
           m.TipoPagamento === "Carta Prepagata Buddy" &&
@@ -1448,18 +1448,18 @@
         )
         .reduce((tot, m) => tot + Number(m.importo || 0), 0);
 
-        document.getElementById("totaleEntrate").innerText =
-          "€ " + totaleEntrate.toFixed(2);
+      document.getElementById("totaleEntrate").innerText =
+        "€ " + totaleEntrate.toFixed(2);
 
-        document.getElementById("totaleUscite").innerText =
-          "€ " + totaleUscite.toFixed(2);
+      document.getElementById("totaleUscite").innerText =
+        "€ " + totaleUscite.toFixed(2);
 
-        document.getElementById("totaleDaPagare").innerText =
-          "€ " + totaleDaPagare.toFixed(2);
-          
-        document.getElementById("saldoBuddy").innerText =
-          "€ " + saldoBuddy.toFixed(2);
-      }
+      document.getElementById("totaleDaPagare").innerText =
+        "€ " + totaleDaPagare.toFixed(2);
+
+      document.getElementById("saldoBuddy").innerText =
+        "€ " + saldoBuddy.toFixed(2);
+    }
     /* function mostraOperazioniPendenti() {
       const syncJson = {
         versione: 1,
@@ -1473,32 +1473,32 @@
 
     async function mostraOperazioniPendenti() {
 
-        const syncJson = {
-          versione: 1,
-          ultimaModifica: new Date().toISOString(),
-          operazioni: operazioniPendenti,
-        };
+      const syncJson = {
+        versione: 1,
+        ultimaModifica: new Date().toISOString(),
+        operazioni: operazioniPendenti,
+      };
 
-        alert(JSON.stringify(syncJson, null, 2));
+      alert(JSON.stringify(syncJson, null, 2));
 
-        try {
+      try {
 
-          await salvaSyncSuOneDrive();
+        await salvaSyncSuOneDrive();
 
-          alert(
-            "sync.json salvato su OneDrive"
-          );
+        alert(
+          "sync.json salvato su OneDrive"
+        );
 
-        } catch (err) {
+      } catch (err) {
 
-          console.error(err);
+        console.error(err);
 
-          alert(
-            "Errore OneDrive: " +
-            err.message
-          );
-        }
-      }  
+        alert(
+          "Errore OneDrive: " +
+          err.message
+        );
+      }
+    }
 
     function resetSync() {
       operazioniPendenti = [];
@@ -1524,327 +1524,334 @@
         alert("Errore: " + err.message);
       }
     }
-   
 
-      const msalConfig = {
-          auth: {
-            clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
-            redirectUri:
-              "https://vitalenio-lang.github.io/gestionale-mobile/"
+
+    const msalConfig = {
+      auth: {
+        clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
+        redirectUri:
+          "https://vitalenio-lang.github.io/gestionale-mobile/"
+      },
+
+      cache: {
+        cacheLocation: "localStorage"
+      }
+    };
+
+    const msalInstance =
+      new msal.PublicClientApplication(msalConfig);
+
+    const inizializzazioneMsal =
+      msalInstance.initialize();
+
+
+    function convertiMovimentoDatabase(m) {
+
+      return {
+        id: m.DbId,
+        dbId: m.DbId,
+        syncId: m.SyncId,
+
+        tipo: m.Tipo,
+        categoria: m.Categoria,
+        importo: Number(m.Importo || 0),
+
+        dataMovimento: m.DataMovimento,
+        dataCompetenza: m.DataCompetenza,
+
+        ente: m.Ente || "",
+        TipoPagamento: m.TipoPagamento || "",
+        esito: m.Esito || "",
+        note: m.Note || "",
+
+        origine: m.Origine || "database"
+      };
+    }
+
+    async function salvaSyncSuOneDrive() {
+
+      const accounts =
+        msalInstance.getAllAccounts();
+
+      if (accounts.length === 0) {
+        return;
+      }
+
+      const tokenResponse =
+        await msalInstance.acquireTokenSilent({
+          account: accounts[0],
+          scopes: [
+            "User.Read",
+            "Files.ReadWrite"
+          ]
+        });
+
+      // TEMPORANEO
+      console.log(
+        "OPERAZIONI PRIMA DEL SALVATAGGIO:",
+        operazioniPendenti
+      );
+
+      alert(
+        "Operazioni da salvare: " +
+        operazioniPendenti.length
+      );
+      // FINE TEMPORANEO
+
+      /* const syncJson = {
+        versione: 1,
+        ultimaModifica: new Date().toISOString(),
+        operazioni: operazioniPendenti
+      }; */
+
+      const syncJson = {
+        versione: 777,
+        ultimaModifica: new Date().toISOString(),
+        operazioni: operazioniPendenti
+      };
+
+
+      // TEMPORANEO
+      console.log(
+        "SYNC JSON DA SALVARE:",
+        JSON.stringify(syncJson, null, 2)
+      );
+      // FINE TEMPORANEO
+
+      const response = await fetch(
+        "https://graph.microsoft.com/v1.0/me/drive/root:/DATABASE/GestioneSpese/Sync/sync.json:/content",
+        {
+          method: "PUT",
+
+          headers: {
+            Authorization:
+              "Bearer " +
+              tokenResponse.accessToken,
+
+            "Content-Type":
+              "application/json"
           },
 
-          cache: {
-            cacheLocation: "localStorage"
-          }
-        };
-
-        const msalInstance =
-          new msal.PublicClientApplication(msalConfig);
-
-        const inizializzazioneMsal =
-          msalInstance.initialize();
-
-
-        function convertiMovimentoDatabase(m) {
-
-          return {
-            id: m.DbId,
-            dbId: m.DbId,
-            syncId: m.SyncId,
-
-            tipo: m.Tipo,
-            categoria: m.Categoria,
-            importo: Number(m.Importo || 0),
-
-            dataMovimento: m.DataMovimento,
-            dataCompetenza: m.DataCompetenza,
-
-            ente: m.Ente || "",
-            TipoPagamento: m.TipoPagamento || "",
-            esito: m.Esito || "",
-            note: m.Note || "",
-
-            origine: m.Origine || "database"
-          };
+          body: JSON.stringify(
+            syncJson,
+            null,
+            2
+          )
         }
+      );
 
-        async function salvaSyncSuOneDrive() {
+      if (!response.ok) {
 
-            const accounts =
-              msalInstance.getAllAccounts();
+        throw new Error(
+          "Errore scrittura sync.json: " +
+          response.status
+        );
+      }
+    }
 
-            if (accounts.length === 0) {
-              return;
-            }
+    async function caricaMovimentiDaOneDrive(account) {
 
-            const tokenResponse =
-              await msalInstance.acquireTokenSilent({
-                account: accounts[0],
-                scopes: [
-                  "User.Read",
-                  "Files.ReadWrite"
-                ]
-              });
+      const tokenResponse =
+        await msalInstance.acquireTokenSilent({
+          account: account,
 
-          // TEMPORANEO
-              console.log(
-            "OPERAZIONI PRIMA DEL SALVATAGGIO:",
-            operazioniPendenti
-          );
+          scopes: [
+            "User.Read",
+            "Files.ReadWrite"
+          ]
+        });
 
-          alert(
-            "Operazioni da salvare: " +
-            operazioniPendenti.length
-          );
-          // FINE TEMPORANEO
-
-            const syncJson = {
-              versione: 1,
-              ultimaModifica: new Date().toISOString(),
-              operazioni: operazioniPendenti
-            };
-
-          // TEMPORANEO
-            console.log(
-            "SYNC JSON DA SALVARE:",
-            JSON.stringify(syncJson, null, 2)
-          );
-          // FINE TEMPORANEO
-
-            const response = await fetch(
-              "https://graph.microsoft.com/v1.0/me/drive/root:/DATABASE/GestioneSpese/Sync/sync.json:/content",
-              {
-                method: "PUT",
-
-                headers: {
-                  Authorization:
-                    "Bearer " +
-                    tokenResponse.accessToken,
-
-                  "Content-Type":
-                    "application/json"
-                },
-
-                body: JSON.stringify(
-                  syncJson,
-                  null,
-                  2
-                )
-              }
-            );
-
-            if (!response.ok) {
-
-              throw new Error(
-                "Errore scrittura sync.json: " +
-                response.status
-              );
-            }
+      const response = await fetch(
+        "https://graph.microsoft.com/v1.0/me/drive/root:/DATABASE/GestioneSpese/Sync/movimenti.json:/content",
+        {
+          headers: {
+            Authorization:
+              "Bearer " +
+              tokenResponse.accessToken
           }
+        }
+      );
 
-        async function caricaMovimentiDaOneDrive(account) {
+      if (!response.ok) {
 
-          const tokenResponse =
-            await msalInstance.acquireTokenSilent({
-              account: account,
+        throw new Error(
+          "Errore lettura movimenti.json: " +
+          response.status +
+          " " +
+          response.statusText
+        );
+      }
 
-              scopes: [
-                "User.Read",
-                "Files.ReadWrite"
-              ]
-            });
+      const datiJson =
+        await response.json();
 
-          const response = await fetch(
-            "https://graph.microsoft.com/v1.0/me/drive/root:/DATABASE/GestioneSpese/Sync/movimenti.json:/content",
-            {
-              headers: {
-                Authorization:
-                  "Bearer " +
-                  tokenResponse.accessToken
-              }
-            }
-          );
+      return datiJson.map(
+        convertiMovimentoDatabase
+      );
+    }
 
-          if (!response.ok) {
 
-            throw new Error(
-              "Errore lettura movimenti.json: " +
-              response.status +
-              " " +
-              response.statusText
-            );
-          }
+    async function applicaMovimentiOneDrive(account) {
 
-          const datiJson =
-            await response.json();
+      const statoUtente =
+        document.getElementById("utenteMicrosoft");
 
-          return datiJson.map(
-            convertiMovimentoDatabase
+      statoUtente.innerText =
+        "Caricamento movimenti...";
+
+      const dati =
+        await caricaMovimentiDaOneDrive(
+          account
+        );
+
+      movimentiDatabase =
+        dati;
+
+      ricostruisciMovimenti();
+
+      aggiornaListaMovimenti();
+
+      aggiornaHome();
+
+      statoUtente.innerText =
+        "Connesso: " +
+        account.username +
+        " - " +
+        dati.length +
+        " movimenti caricati";
+
+      document.getElementById(
+        "btnLoginMicrosoft"
+      ).style.display = "none";
+
+      console.log(
+        "MOVIMENTI DATABASE:",
+        movimentiDatabase.length
+      );
+
+      console.log(
+        "PRIMO MOVIMENTO DATABASE:",
+        movimentiDatabase[0]
+      );
+    }
+
+
+    async function loginMicrosoft() {
+
+      const statoUtente =
+        document.getElementById("utenteMicrosoft");
+
+      try {
+
+        await inizializzazioneMsal;
+
+        statoUtente.innerText =
+          "Accesso Microsoft in corso...";
+
+        const loginResponse =
+          await msalInstance.loginPopup({
+            scopes: [
+              "User.Read",
+              "Files.ReadWrite"
+            ]
+          });
+
+        if (!loginResponse.account) {
+
+          throw new Error(
+            "Microsoft non ha restituito l'account."
           );
         }
 
+        await applicaMovimentiOneDrive(
+          loginResponse.account
+        );
 
-        async function applicaMovimentiOneDrive(account) {
+      } catch (err) {
 
-          const statoUtente =
-            document.getElementById("utenteMicrosoft");
+        console.error(
+          "ERRORE MICROSOFT:",
+          err
+        );
+
+        statoUtente.innerText =
+          "Errore: " +
+          err.message;
+      }
+    }
+
+
+    async function inizializzaOneDrive() {
+
+      const statoUtente =
+        document.getElementById("utenteMicrosoft");
+
+      const btnLogin =
+        document.getElementById("btnLoginMicrosoft");
+
+      try {
+
+        await inizializzazioneMsal;
+
+        btnLogin.disabled =
+          false;
+
+        const accounts =
+          msalInstance.getAllAccounts();
+
+        console.log(
+          "ACCOUNT MICROSOFT:",
+          accounts
+        );
+
+        if (accounts.length === 0) {
 
           statoUtente.innerText =
-            "Caricamento movimenti...";
+            "Accedi per caricare i dati da OneDrive";
 
-          const dati =
-            await caricaMovimentiDaOneDrive(
-              account
-            );
+          btnLogin.style.display =
+            "block";
 
-          movimentiDatabase =
-            dati;
-
-          ricostruisciMovimenti();
-
-          aggiornaListaMovimenti();
-
-          aggiornaHome();
-
-          statoUtente.innerText =
-            "Connesso: " +
-            account.username +
-            " - " +
-            dati.length +
-            " movimenti caricati";
-
-          document.getElementById(
-            "btnLoginMicrosoft"
-          ).style.display = "none";
-
-          console.log(
-            "MOVIMENTI DATABASE:",
-            movimentiDatabase.length
-          );
-
-          console.log(
-            "PRIMO MOVIMENTO DATABASE:",
-            movimentiDatabase[0]
-          );
+          return;
         }
 
+        await applicaMovimentiOneDrive(
+          accounts[0]
+        );
 
-        async function loginMicrosoft() {
+      } catch (err) {
 
-          const statoUtente =
-            document.getElementById("utenteMicrosoft");
+        console.error(
+          "ERRORE INIZIALIZZAZIONE ONEDRIVE:",
+          err
+        );
 
-          try {
+        statoUtente.innerText =
+          "Errore OneDrive: " +
+          err.message;
 
-            await inizializzazioneMsal;
-
-            statoUtente.innerText =
-              "Accesso Microsoft in corso...";
-
-            const loginResponse =
-              await msalInstance.loginPopup({
-                scopes: [
-                  "User.Read",
-                  "Files.ReadWrite"
-                ]
-              });
-
-            if (!loginResponse.account) {
-
-              throw new Error(
-                "Microsoft non ha restituito l'account."
-              );
-            }
-
-            await applicaMovimentiOneDrive(
-              loginResponse.account
-            );
-
-          } catch (err) {
-
-            console.error(
-              "ERRORE MICROSOFT:",
-              err
-            );
-
-            statoUtente.innerText =
-              "Errore: " +
-              err.message;
-          }
-        }
+        btnLogin.disabled =
+          false;
+      }
+    }
 
 
-        async function inizializzaOneDrive() {
-
-          const statoUtente =
-            document.getElementById("utenteMicrosoft");
-
-          const btnLogin =
-            document.getElementById("btnLoginMicrosoft");
-
-          try {
-
-            await inizializzazioneMsal;
-
-            btnLogin.disabled =
-              false;
-
-            const accounts =
-              msalInstance.getAllAccounts();
-
-            console.log(
-              "ACCOUNT MICROSOFT:",
-              accounts
-            );
-
-            if (accounts.length === 0) {
-
-              statoUtente.innerText =
-                "Accedi per caricare i dati da OneDrive";
-
-              btnLogin.style.display =
-                "block";
-
-              return;
-            }
-
-            await applicaMovimentiOneDrive(
-              accounts[0]
-            );
-
-          } catch (err) {
-
-            console.error(
-              "ERRORE INIZIALIZZAZIONE ONEDRIVE:",
-              err
-            );
-
-            statoUtente.innerText =
-              "Errore OneDrive: " +
-              err.message;
-
-            btnLogin.disabled =
-              false;
-          }
-        }
+    document
+      .getElementById("btnLoginMicrosoft")
+      .addEventListener(
+        "click",
+        loginMicrosoft
+      );
 
 
-        document
-          .getElementById("btnLoginMicrosoft")
-          .addEventListener(
-            "click",
-            loginMicrosoft
-          );
+    document.getElementById(
+      "btnLoginMicrosoft"
+    ).disabled = true;
 
 
-        document.getElementById(
-          "btnLoginMicrosoft"
-        ).disabled = true;
-
-
-        inizializzaOneDrive();
+    inizializzaOneDrive();
   </script>
-  
+
 </body>
 
 </html>
