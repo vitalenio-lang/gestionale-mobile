@@ -1586,7 +1586,7 @@
                 ]
               });
 
-
+          // TEMPORANEO
               console.log(
             "OPERAZIONI PRIMA DEL SALVATAGGIO:",
             operazioniPendenti
@@ -1596,13 +1596,20 @@
             "Operazioni da salvare: " +
             operazioniPendenti.length
           );
-
+          // FINE TEMPORANEO
 
             const syncJson = {
               versione: 1,
               ultimaModifica: new Date().toISOString(),
               operazioni: operazioniPendenti
             };
+
+          // TEMPORANEO
+            console.log(
+            "SYNC JSON DA SALVARE:",
+            JSON.stringify(syncJson, null, 2)
+          );
+          // FINE TEMPORANEO
 
             const response = await fetch(
               "https://graph.microsoft.com/v1.0/me/drive/root:/DATABASE/GestioneSpese/Sync/sync.json:/content",
