@@ -1704,8 +1704,28 @@
           account
         );
 
-      movimentiDatabase =
-        dati;
+      movimentiDatabase = dati;
+
+      // TEMPORANEO
+      const syncIdsDatabase =
+        new Set(
+          movimentiDatabase
+            .map(m => m.syncId)
+            .filter(Boolean)
+        );
+
+      movimentiPendenti =
+        movimentiPendenti.filter(
+          m => !syncIdsDatabase.has(m.syncId)
+        );
+
+      operazioniPendenti =
+        operazioniPendenti.filter(
+          op => !syncIdsDatabase.has(op.syncId)
+        );
+
+      salvaDatiLocali();
+      // FINE TEMPORANEO
 
       ricostruisciMovimenti();
 
