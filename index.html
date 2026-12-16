@@ -1586,6 +1586,18 @@
                 ]
               });
 
+
+              console.log(
+            "OPERAZIONI PRIMA DEL SALVATAGGIO:",
+            operazioniPendenti
+          );
+
+          alert(
+            "Operazioni da salvare: " +
+            operazioniPendenti.length
+          );
+
+
             const syncJson = {
               versione: 1,
               ultimaModifica: new Date().toISOString(),
