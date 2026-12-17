@@ -1458,7 +1458,57 @@
 
     function ottimizzaOperazioniPendenti() { }
     function ricostruisciMovimenti() {
-      movimenti = [...movimentiDatabase, ...movimentiPendenti];
+
+      // Partiamo dai movimenti del database,
+      // creando copie per non modificare gli originali.
+      movimenti = movimentiDatabase.map(m => ({ ...m }));
+
+      // Applichiamo gli UPDATE ancora pendenti.
+      for (const op of operazioniPendenti) {
+
+        if (op.azione !== "UPDATE" || !op.data) {
+          continue;
+        }
+
+        const indice = movimenti.findIndex(
+          m => m.syncId === op.syncId
+        );
+
+        if (indice !== -1) {
+
+          movimenti[indice] = {
+            ...movimenti[indice],
+            ...op.data
+          };
+
+        }
+      }
+
+      // Nascondiamo i movimenti con DELETE pendente.
+      const eliminazioniPendenti = new Set(
+        operazioniPendenti
+          .filter(op => op.azione === "DELETE")
+          .map(op => op.syncId)
+      );
+
+      movimenti = movimenti.filter(
+        m => !eliminazioniPendenti.has(m.syncId)
+      );
+
+      // Aggiungiamo i movimenti creati sulla PWA
+      // che non sono ancora presenti nel database.
+      const syncIdsPresenti = new Set(
+        movimenti.map(m => m.syncId).filter(Boolean)
+      );
+
+      for (const movimento of movimentiPendenti) {
+
+        if (!syncIdsPresenti.has(movimento.syncId)) {
+          movimenti.push({ ...movimento });
+          syncIdsPresenti.add(movimento.syncId);
+        }
+
+      }
     }
     function aggiornaHome() {
 
