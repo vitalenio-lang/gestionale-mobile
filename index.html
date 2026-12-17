@@ -1776,6 +1776,106 @@
       return conferme;
     }
 
+    function riconciliaOperazioniConfermate(conferme) {
+
+      if (!Array.isArray(conferme)) {
+        throw new Error(
+          "Elenco conferme non valido."
+        );
+      }
+
+      const operazioniConfermate = new Set();
+
+      for (const conferma of conferme) {
+
+        const operazioneId =
+          conferma.OperazioneId ?? conferma.operazioneId;
+
+        const syncId =
+          conferma.SyncId ?? conferma.syncId;
+
+        const azione =
+          conferma.Azione ?? conferma.azione;
+
+        const esito =
+          conferma.Esito ?? conferma.esito;
+
+        if (
+          !operazioneId ||
+          !syncId ||
+          azione !== "INSERT" ||
+          esito !== "COMPLETATA"
+        ) {
+          continue;
+        }
+
+        // Verifica che il movimento sia arrivato dal database
+        const movimentoDatabase = movimentiDatabase.find(
+          m => m.syncId === syncId && m.dbId != null
+        );
+
+        if (!movimentoDatabase) {
+          continue;
+        }
+
+        // Cerca l'esatta operazione ancora pendente
+        const operazionePendente = operazioniPendenti.find(
+          op =>
+            op.operazioneId === operazioneId &&
+            op.syncId === syncId &&
+            op.azione === "INSERT"
+        );
+
+        if (!operazionePendente) {
+          continue;
+        }
+
+        operazioniConfermate.add(operazioneId);
+      }
+
+      if (operazioniConfermate.size === 0) {
+
+        console.log(
+          "Nessuna operazione INSERT da riconciliare."
+        );
+
+        return 0;
+      }
+
+      // Memorizza gli identificativi dei movimenti confermati
+      const syncIdsConfermati = new Set(
+        operazioniPendenti
+          .filter(op =>
+            operazioniConfermate.has(op.operazioneId)
+          )
+          .map(op => op.syncId)
+      );
+
+      // Elimina soltanto le operazioni confermate
+      operazioniPendenti = operazioniPendenti.filter(
+        op => !operazioniConfermate.has(op.operazioneId)
+      );
+
+      // Elimina le copie locali degli INSERT sincronizzati
+      movimentiPendenti = movimentiPendenti.filter(
+        m => !syncIdsConfermati.has(m.syncId)
+      );
+
+      // Conserva gli altri movimenti e le altre operazioni
+      salvaDatiLocali();
+
+      ricostruisciMovimenti();
+      aggiornaListaMovimenti();
+      aggiornaHome();
+
+      console.log(
+        "INSERT riconciliati:",
+        operazioniConfermate.size
+      );
+
+      return operazioniConfermate.size;
+    }
+
     async function applicaMovimentiOneDrive(account) {
 
       const statoUtente =
