@@ -1395,37 +1395,67 @@
 
     function registraOperazione(syncId, azione, movimento = null) {
 
+      if (!syncId) {
+        console.error("Operazione senza SyncId:", azione);
+        return;
+      }
+
       const index = operazioniPendenti.findIndex(
-        (op) => op.data?.syncId === syncId || op.syncId === syncId,
+        (op) => op.data?.syncId === syncId || op.syncId === syncId
       );
 
       if (index === -1) {
+
         operazioniPendenti.push({
-          syncId,
-          azione,
-          data: movimento,
+          operazioneId: crypto.randomUUID(),
+          syncId: syncId,
+          azione: azione,
+          data: movimento
         });
+
       } else {
+
         const operazioneEsistente = operazioniPendenti[index];
 
-        if (operazioneEsistente.azione === "INSERT" && azione === "UPDATE") {
+        if (!operazioneEsistente.operazioneId) {
+          operazioneEsistente.operazioneId = crypto.randomUUID();
+        }
+
+        if (
+          operazioneEsistente.azione === "INSERT" &&
+          azione === "UPDATE"
+        ) {
+
+          // Aggiorna un inserimento ancora pendente
           operazioneEsistente.data = movimento;
+          operazioneEsistente.operazioneId = crypto.randomUUID();
+
         } else if (
           operazioneEsistente.azione === "INSERT" &&
           azione === "DELETE"
         ) {
+
+          // Movimento creato e cancellato prima della sincronizzazione
           operazioniPendenti.splice(index, 1);
+
         } else {
+
+          // Sostituisce l'operazione pendente precedente
           operazioniPendenti[index] = {
-            syncId,
-            azione,
-            data: movimento,
+            operazioneId: crypto.randomUUID(),
+            syncId: syncId,
+            azione: azione,
+            data: movimento
           };
+
         }
       }
+
       ricostruisciMovimenti();
       salvaDatiLocali();
     }
+
+
     function ottimizzaOperazioniPendenti() { }
     function ricostruisciMovimenti() {
       movimenti = [...movimentiDatabase, ...movimentiPendenti];
@@ -1709,27 +1739,6 @@
         );
 
       movimentiDatabase = dati;
-
-      // TEMPORANEO
-      const syncIdsDatabase =
-        new Set(
-          movimentiDatabase
-            .map(m => m.syncId)
-            .filter(Boolean)
-        );
-
-      movimentiPendenti =
-        movimentiPendenti.filter(
-          m => !syncIdsDatabase.has(m.syncId)
-        );
-
-      operazioniPendenti =
-        operazioniPendenti.filter(
-          op => !syncIdsDatabase.has(op.syncId)
-        );
-
-      salvaDatiLocali();
-      // FINE TEMPORANEO
 
       ricostruisciMovimenti();
 
