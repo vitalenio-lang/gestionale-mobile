@@ -1884,19 +1884,43 @@
       statoUtente.innerText =
         "Caricamento movimenti...";
 
+      // 1. Legge i movimenti dal database
       const dati =
-        await caricaMovimentiDaOneDrive(
-          account
-        );
+        await caricaMovimentiDaOneDrive(account);
 
       movimentiDatabase = dati;
 
+      // 2. Legge le conferme dal desktop
+      let numeroRiconciliati = 0;
+
+      try {
+
+        const conferme =
+          await caricaConfermeDaOneDrive(account);
+
+        // 3. Riconcilia solamente gli INSERT confermati
+        numeroRiconciliati =
+          riconciliaOperazioniConfermate(conferme);
+
+      } catch (err) {
+
+        console.error(
+          "Errore lettura conferme:",
+          err
+        );
+
+        // In caso di errore non cancelliamo
+        // nessuna operazione pendente.
+      }
+
+      // 4. Ricostruisce i movimenti visualizzati
       ricostruisciMovimenti();
 
+      // 5. Aggiorna le schermate
       aggiornaListaMovimenti();
-
       aggiornaHome();
 
+      // 6. Mostra lo stato
       statoUtente.innerText =
         "Connesso: " +
         account.username +
@@ -1908,15 +1932,22 @@
         "btnLoginMicrosoft"
       ).style.display = "none";
 
+      // 7. Informazioni di controllo
       console.log(
         "MOVIMENTI DATABASE:",
         movimentiDatabase.length
       );
 
       console.log(
-        "PRIMO MOVIMENTO DATABASE:",
-        movimentiDatabase[0]
+        "OPERAZIONI RICONCILIATE:",
+        numeroRiconciliati
       );
+
+      console.log(
+        "OPERAZIONI ANCORA PENDENTI:",
+        operazioniPendenti.length
+      );
+
     }
 
 
