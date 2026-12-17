@@ -1724,6 +1724,57 @@
       );
     }
 
+    async function caricaConfermeDaOneDrive(account) {
+
+      if (!account) {
+        throw new Error(
+          "Account Microsoft non disponibile."
+        );
+      }
+
+      const tokenResponse =
+        await msalInstance.acquireTokenSilent({
+          account: account,
+          scopes: [
+            "User.Read",
+            "Files.ReadWrite"
+          ]
+        });
+
+      const response = await fetch(
+        "https://graph.microsoft.com/v1.0/me/drive/root:/DATABASE/GestioneSpese/Sync/sync_ack.json:/content",
+        {
+          headers: {
+            Authorization:
+              "Bearer " + tokenResponse.accessToken
+          }
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "Errore lettura sync_ack.json: " +
+          response.status
+        );
+      }
+
+      const dati = await response.json();
+
+      const conferme = dati.Conferme ?? dati.conferme;
+
+      if (!Array.isArray(conferme)) {
+        throw new Error(
+          "Il file sync_ack.json non contiene un elenco di conferme valido."
+        );
+      }
+
+      console.log(
+        "CONFERME RICEVUTE:",
+        conferme.length
+      );
+
+      return conferme;
+    }
 
     async function applicaMovimentiOneDrive(account) {
 
