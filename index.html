@@ -1821,9 +1821,7 @@
     function riconciliaOperazioniConfermate(conferme) {
 
       if (!Array.isArray(conferme)) {
-        throw new Error(
-          "Elenco conferme non valido."
-        );
+        throw new Error("Elenco conferme non valido.");
       }
 
       const operazioniConfermate = new Set();
@@ -1831,8 +1829,10 @@
 
       let insertRiconciliati = 0;
       let updateRiconciliati = 0;
+      let deleteRiconciliati = 0;
 
-      // Confronta i dati di un UPDATE con quelli del database
+      // Confronta i dati di un UPDATE
+      // con quelli provenienti dal database.
       function datiAggiornatiCoincidono(pendente, database) {
 
         if (!pendente || !database) {
@@ -1878,7 +1878,6 @@
         const esito =
           conferma.Esito ?? conferma.esito;
 
-        // Considera soltanto le conferme completate
         if (
           !operazioneId ||
           !syncId ||
@@ -1887,7 +1886,7 @@
           continue;
         }
 
-        // Cerca l'esatta operazione ancora pendente
+        // Cerca l'operazione pendente esatta.
         const operazionePendente = operazioniPendenti.find(
           op =>
             op.operazioneId === operazioneId &&
@@ -1899,14 +1898,14 @@
           continue;
         }
 
-        // Cerca il movimento nel database
+        // Cerca il movimento nei dati del desktop.
         const movimentoDatabase = movimentiDatabase.find(
           m => m.syncId === syncId && m.dbId != null
         );
 
-        // ====================================
+        // ==================================
         // INSERT
-        // ====================================
+        // ==================================
 
         if (azione === "INSERT") {
 
@@ -1920,9 +1919,9 @@
           insertRiconciliati++;
         }
 
-        // ====================================
+        // ==================================
         // UPDATE
-        // ====================================
+        // ==================================
 
         else if (azione === "UPDATE") {
 
@@ -1934,11 +1933,6 @@
             operazionePendente.data,
             movimentoDatabase
           )) {
-            console.log(
-              "UPDATE ancora in attesa dei dati aggiornati:",
-              syncId
-            );
-
             continue;
           }
 
@@ -1947,6 +1941,31 @@
           updateRiconciliati++;
         }
 
+        // ==================================
+        // DELETE
+        // ==================================
+
+        else if (azione === "DELETE") {
+
+          // Il desktop ha confermato il DELETE,
+          // ma il movimento è ancora nel JSON.
+          // Non rimuoviamo l'operazione pendente.
+          if (movimentoDatabase) {
+
+            console.log(
+              "DELETE confermato ma movimento ancora presente:",
+              syncId
+            );
+
+            continue;
+          }
+
+          // La conferma corrisponde esattamente
+          // e il movimento non è più nel database.
+          operazioniConfermate.add(operazioneId);
+
+          deleteRiconciliati++;
+        }
       }
 
       if (operazioniConfermate.size === 0) {
@@ -1957,24 +1976,25 @@
 
         return {
           insert: 0,
-          update: 0
+          update: 0,
+          delete: 0
         };
       }
 
-      // Elimina soltanto le operazioni confermate
+      // Rimuove soltanto le operazioni confermate.
       operazioniPendenti = operazioniPendenti.filter(
         op => !operazioniConfermate.has(op.operazioneId)
       );
 
-      // Rimuove le copie locali degli INSERT confermati
+      // Rimuove le copie locali degli INSERT confermati.
       movimentiPendenti = movimentiPendenti.filter(
         m => !syncIdsInsertConfermati.has(m.syncId)
       );
 
-      // Conserva i risultati nel browser
+      // Conserva gli altri dati locali.
       salvaDatiLocali();
 
-      // Aggiorna le schermate
+      // Ricostruisce la visualizzazione.
       ricostruisciMovimenti();
       aggiornaListaMovimenti();
       aggiornaHome();
@@ -1989,11 +2009,18 @@
         updateRiconciliati
       );
 
+      console.log(
+        "DELETE riconciliati:",
+        deleteRiconciliati
+      );
+
       return {
         insert: insertRiconciliati,
-        update: updateRiconciliati
+        update: updateRiconciliati,
+        delete: deleteRiconciliati
       };
     }
+
     async function applicaMovimentiOneDrive(account) {
 
       const statoUtente =
@@ -2011,8 +2038,10 @@
       // 2. Legge le conferme dal desktop
       let numeroRiconciliati = {
         insert: 0,
-        update: 0
+        update: 0,
+        delete: 0
       };
+
 
       try {
 
@@ -2067,6 +2096,11 @@
       console.log(
         "UPDATE RICONCILIATI:",
         numeroRiconciliati.update
+      );
+
+      console.log(
+        "DELETE RICONCILIATI:",
+        numeroRiconciliati.delete
       );
 
       console.log(
