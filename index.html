@@ -1665,13 +1665,6 @@
         );
       }
 
-      // Verifica che esistano operazioni da inviare
-      if (operazioniPendenti.length === 0) {
-        return {
-          salvato: false,
-          operazioni: 0
-        };
-      }
 
       // Recupera il token Microsoft Graph
       const tokenResponse =
