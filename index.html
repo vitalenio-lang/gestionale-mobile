@@ -1555,6 +1555,42 @@
       alert(JSON.stringify(syncJson, null, 2));
     } */
 
+    function calcolaPuliziaSync(operazioni, conferme) {
+
+      if (!Array.isArray(operazioni) ||
+        !Array.isArray(conferme)) {
+        throw new Error("Dati sincronizzazione non validi.");
+      }
+
+      const completate = conferme.filter(c =>
+        (c.Esito ?? c.esito) === "COMPLETATA"
+      );
+
+      const daRimuovere = [];
+      const daConservare = [];
+
+      for (const op of operazioni) {
+
+        const confermata = completate.some(c =>
+          (c.OperazioneId ?? c.operazioneId) === op.operazioneId &&
+          (c.SyncId ?? c.syncId) === op.syncId &&
+          (c.Azione ?? c.azione) === op.azione
+        );
+
+        if (confermata) {
+          daRimuovere.push(op);
+        } else {
+          daConservare.push(op);
+        }
+      }
+
+      return {
+        daRimuovere,
+        daConservare
+      };
+
+    }
+
     async function caricaSyncDaOneDrive() {
 
       // Attende l'inizializzazione Microsoft
