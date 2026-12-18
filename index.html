@@ -1565,6 +1565,70 @@
 
       alert(JSON.stringify(syncJson, null, 2));
 
+      async function caricaSyncDaOneDrive() {
+
+        // Attende l'inizializzazione Microsoft
+        await inizializzazioneMsal;
+
+        const accounts = msalInstance.getAllAccounts();
+
+        if (accounts.length === 0) {
+          throw new Error(
+            "Account Microsoft non autenticato."
+          );
+        }
+
+        // Recupera il token Microsoft Graph
+        const tokenResponse =
+          await msalInstance.acquireTokenSilent({
+            account: accounts[0],
+            scopes: [
+              "User.Read",
+              "Files.ReadWrite"
+            ]
+          });
+
+        // Legge sync.json da OneDrive
+        const response = await fetch(
+          "https://graph.microsoft.com/v1.0/me/drive/root:/DATABASE/GestioneSpese/Sync/sync.json:/content",
+          {
+            method: "GET",
+            headers: {
+              Authorization:
+                "Bearer " + tokenResponse.accessToken
+            },
+            cache: "no-store"
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            "Errore lettura sync.json: " +
+            response.status
+          );
+        }
+
+        const dati = await response.json();
+
+        // Verifica la struttura del file
+        const operazioni =
+          dati.operazioni ?? dati.Operazioni;
+
+        if (!Array.isArray(operazioni)) {
+          throw new Error(
+            "sync.json non contiene operazioni valide."
+          );
+        }
+
+        console.log(
+          "OPERAZIONI REMOTE:",
+          operazioni.length
+        );
+
+        return operazioni;
+
+      }
+
       try {
 
         await salvaSyncSuOneDrive();
