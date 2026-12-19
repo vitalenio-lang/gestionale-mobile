@@ -3315,30 +3315,6 @@
     // CONTROLLO INSERT DUPLICATI PER SYNCID
     // =========================================
 
-    function verificaInsertDuplicati(operazioni) {
-
-      const syncIdVisti = new Set();
-      const duplicati = new Set();
-
-      for (const op of operazioni) {
-
-        if (op.Azione !== "INSERT") {
-          continue;
-        }
-
-        if (syncIdVisti.has(op.SyncId)) {
-          duplicati.add(op.SyncId);
-        } else {
-          syncIdVisti.add(op.SyncId);
-        }
-      }
-
-      return {
-        nessunInsertDuplicato: duplicati.size === 0,
-        syncIdDuplicati: [...duplicati]
-      };
-    }
-
     function verificaComplessivaEsitoSync(
       fileIdOriginale,
       fileIdAttuale,
@@ -3377,7 +3353,7 @@
       }
 
       // =========================================
-      // 3. VERIFICA OPERAZIONI
+      // 3. VERIFICA PRESENZA OPERAZIONI
       // =========================================
 
       const controlloOperazioni =
@@ -3387,7 +3363,33 @@
         );
 
       // =========================================
-      // 4. RISULTATO COMPLESSIVO
+      // 4. CONTROLLO INSERT DUPLICATI
+      // =========================================
+
+      const controlloInsertPrevisti =
+        verificaInsertDuplicati(
+          contenutoPrevisto.operazioni
+        );
+
+      const controlloInsertAttuali =
+        verificaInsertDuplicati(
+          contenutoAttuale.operazioni
+        );
+
+      const nessunInsertDuplicato =
+        controlloInsertPrevisti.nessunInsertDuplicato &&
+        controlloInsertAttuali.nessunInsertDuplicato;
+
+      // =========================================
+      // 5. CONTROLLO COMPLESSIVO OPERAZIONI
+      // =========================================
+
+      const controlloComplessivoSuperato =
+        controlloOperazioni.controlloPresenzaSuperato &&
+        nessunInsertDuplicato;
+
+      // =========================================
+      // 6. RISULTATO COMPLESSIVO
       // =========================================
 
       return {
@@ -3398,14 +3400,28 @@
           confronto.corrisponde,
 
         controlloOperazioniSuperato:
-          controlloOperazioni.controlloPresenzaSuperato,
+          controlloComplessivoSuperato,
 
         dettaglioOperazioni:
           controlloOperazioni,
 
+        controlloInsertDuplicati: {
+
+          nessunInsertDuplicato:
+            nessunInsertDuplicato,
+
+          duplicatiPrevisti:
+            controlloInsertPrevisti.syncIdDuplicati,
+
+          duplicatiAttuali:
+            controlloInsertAttuali.syncIdDuplicati
+
+        },
+
         // Non conferma il PUT
         verificaCompletata: false,
 
+        // Nessuna ripetizione automatica
         ripetizioneAutomatica: false
 
       };
