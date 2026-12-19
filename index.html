@@ -2778,6 +2778,80 @@
       return conferme;
     }
 
+    function verificaSicurezzaSync(
+      operazioniRemote,
+      operazioniLocali,
+      conferme,
+      database
+    ) {
+
+      // =========================================
+      // 1. VERIFICA PARAMETRI
+      // =========================================
+
+      if (
+        !Array.isArray(operazioniRemote) ||
+        !Array.isArray(operazioniLocali) ||
+        !Array.isArray(conferme) ||
+        !Array.isArray(database)
+      ) {
+        throw new Error(
+          "Dati sincronizzazione non validi."
+        );
+      }
+
+      // =========================================
+      // 2. UNIONE OPERAZIONI
+      // =========================================
+
+      const operazioniUnite =
+        unisciOperazioniSync(
+          operazioniRemote,
+          operazioniLocali,
+          conferme
+        );
+
+      // =========================================
+      // 3. VERIFICA SEQUENZE AMBIGUE
+      // =========================================
+
+      const controlloSequenze =
+        verificaSequenzeAmbigue(operazioniUnite);
+
+      if (controlloSequenze.ambigue) {
+
+        throw new Error(
+          "Sincronizzazione bloccata: " +
+          controlloSequenze.sequenze.length +
+          " sequenze ambigue rilevate."
+        );
+      }
+
+      // =========================================
+      // 4. CALCOLO RICONCILIAZIONE
+      // =========================================
+
+      const riconciliazione =
+        calcolaOperazioniRiconciliate(
+          operazioniUnite,
+          conferme,
+          database
+        );
+
+      // =========================================
+      // 5. RISULTATO
+      // =========================================
+
+      return {
+        sicuro: true,
+        operazioniUnite,
+        riconciliate:
+          riconciliazione.riconciliate,
+        daConservare:
+          riconciliazione.nonRiconciliate
+      };
+    }
+
     function verificaSequenzeAmbigue(operazioni) {
 
       if (!Array.isArray(operazioni)) {
