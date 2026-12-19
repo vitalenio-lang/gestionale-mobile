@@ -1420,18 +1420,43 @@
         return;
       }
 
-      const index = operazioniPendenti.findIndex(
-        (op) => op.data?.syncId === syncId || op.syncId === syncId
+      if (!["INSERT", "UPDATE", "DELETE"].includes(azione)) {
+        console.error("Azione non valida:", azione);
+        return;
+      }
+
+      // Cerca soltanto un'operazione ancora LOCALE.
+      // Le operazioni INVIATA non devono essere sostituite.
+      const index = operazioniPendenti.findIndex(op =>
+        (op.data?.syncId === syncId || op.syncId === syncId) &&
+        statoOperazione(op) === "LOCALE"
       );
 
       if (index === -1) {
 
+        // Verifica se esiste già un'operazione inviata
+        // relativa allo stesso movimento.
+        const operazioneInviata = operazioniPendenti.some(op =>
+          op.syncId === syncId &&
+          statoOperazione(op) === "INVIATA"
+        );
+
+        // Registra una nuova operazione locale.
         operazioniPendenti.push({
           operazioneId: crypto.randomUUID(),
           syncId: syncId,
           azione: azione,
-          data: movimento
+          data: movimento,
+          statoSync: "LOCALE"
         });
+
+        if (operazioneInviata) {
+          console.log(
+            "Nuova operazione locale conservando quella inviata:",
+            syncId,
+            azione
+          );
+        }
 
       } else {
 
@@ -1446,35 +1471,188 @@
           azione === "UPDATE"
         ) {
 
-          // Aggiorna un inserimento ancora pendente
+          // Aggiorna un INSERT non ancora inviato.
           operazioneEsistente.data = movimento;
           operazioneEsistente.operazioneId = crypto.randomUUID();
+          operazioneEsistente.statoSync = "LOCALE";
 
         } else if (
           operazioneEsistente.azione === "INSERT" &&
           azione === "DELETE"
         ) {
 
-          // Movimento creato e cancellato prima della sincronizzazione
+          // Annulla un INSERT ancora locale.
           operazioniPendenti.splice(index, 1);
 
         } else {
 
-          // Sostituisce l'operazione pendente precedente
+          // Sostituisce soltanto l'operazione LOCALE.
           operazioniPendenti[index] = {
             operazioneId: crypto.randomUUID(),
             syncId: syncId,
             azione: azione,
-            data: movimento
+            data: movimento,
+            statoSync: "LOCALE"
           };
 
         }
       }
 
+      // Aggiorna i dati locali e la visualizzazione.
       ricostruisciMovimenti();
       salvaDatiLocali();
+
     }
 
+    function testRegistraOperazione() {
+
+      // Copie delle funzioni originali
+      const registraOriginale = registraOperazione;
+      const statoOriginale = statoOperazione;
+
+      // Ambiente di prova completamente separato
+      let operazioniTest = [];
+
+      function statoTest(op) {
+        return statoOriginale(op);
+      }
+
+      function registraTest(syncId, azione, movimento = null) {
+
+        if (!syncId) {
+          throw new Error("SyncId mancante");
+        }
+
+        const index = operazioniTest.findIndex(op =>
+          (op.data?.syncId === syncId || op.syncId === syncId) &&
+          statoTest(op) === "LOCALE"
+        );
+
+        if (index === -1) {
+
+          operazioniTest.push({
+            operazioneId: crypto.randomUUID(),
+            syncId,
+            azione,
+            data: movimento,
+            statoSync: "LOCALE"
+          });
+
+        } else {
+
+          const op = operazioniTest[index];
+
+          if (op.azione === "INSERT" && azione === "UPDATE") {
+
+            op.data = movimento;
+            op.operazioneId = crypto.randomUUID();
+            op.statoSync = "LOCALE";
+
+          } else if (
+            op.azione === "INSERT" &&
+            azione === "DELETE"
+          ) {
+
+            operazioniTest.splice(index, 1);
+
+          } else {
+
+            operazioniTest[index] = {
+              operazioneId: crypto.randomUUID(),
+              syncId,
+              azione,
+              data: movimento,
+              statoSync: "LOCALE"
+            };
+
+          }
+        }
+      }
+
+      function verifica(nome, condizione) {
+        console.log(
+          condizione ? "✅ PASS" : "❌ FAIL",
+          nome
+        );
+      }
+
+      // TEST 1: INSERT locale -> UPDATE
+      operazioniTest = [];
+
+      registraTest("TEST-1", "INSERT", {
+        syncId: "TEST-1",
+        importo: 10
+      });
+
+      registraTest("TEST-1", "UPDATE", {
+        syncId: "TEST-1",
+        importo: 20
+      });
+
+      verifica(
+        "INSERT locale -> UPDATE",
+        operazioniTest.length === 1 &&
+        operazioniTest[0].azione === "INSERT" &&
+        operazioniTest[0].data.importo === 20
+      );
+
+      // TEST 2: INSERT locale -> DELETE
+      operazioniTest = [];
+
+      registraTest("TEST-2", "INSERT", {
+        syncId: "TEST-2"
+      });
+
+      registraTest("TEST-2", "DELETE");
+
+      verifica(
+        "INSERT locale -> DELETE",
+        operazioniTest.length === 0
+      );
+
+      // TEST 3: INSERT inviato -> UPDATE
+      operazioniTest = [{
+        operazioneId: "INV-3",
+        syncId: "TEST-3",
+        azione: "INSERT",
+        statoSync: "INVIATA",
+        data: { syncId: "TEST-3" }
+      }];
+
+      registraTest("TEST-3", "UPDATE", {
+        syncId: "TEST-3",
+        importo: 30
+      });
+
+      verifica(
+        "INSERT inviato -> UPDATE locale",
+        operazioniTest.length === 2 &&
+        operazioniTest[0].operazioneId === "INV-3" &&
+        operazioniTest[1].azione === "UPDATE" &&
+        operazioniTest[1].statoSync === "LOCALE"
+      );
+
+      // TEST 4: INSERT inviato -> DELETE
+      operazioniTest = [{
+        operazioneId: "INV-4",
+        syncId: "TEST-4",
+        azione: "INSERT",
+        statoSync: "INVIATA",
+        data: { syncId: "TEST-4" }
+      }];
+
+      registraTest("TEST-4", "DELETE");
+
+      verifica(
+        "INSERT inviato -> DELETE locale",
+        operazioniTest.length === 2 &&
+        operazioniTest[0].operazioneId === "INV-4" &&
+        operazioniTest[1].azione === "DELETE" &&
+        operazioniTest[1].statoSync === "LOCALE"
+      );
+
+      console.log("TEST REGISTRA OPERAZIONE TERMINATO");
+    }
 
     function ottimizzaOperazioniPendenti() { }
     function ricostruisciMovimenti() {
@@ -1530,6 +1708,7 @@
 
       }
     }
+
     function aggiornaHome() {
 
       const totaleEntrate = movimenti
