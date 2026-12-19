@@ -2746,6 +2746,221 @@
       };
     }
 
+    async function testConcorrenzaRealeOneDrive() {
+
+      // =========================================
+      // 1. INIZIALIZZAZIONE
+      // =========================================
+
+      await inizializzazioneMsal;
+
+      const accounts = msalInstance.getAllAccounts();
+
+      if (accounts.length !== 1) {
+        throw new Error(
+          "È necessario un solo account Microsoft autenticato."
+        );
+      }
+
+      const account = accounts[0];
+
+      const tokenResponse =
+        await msalInstance.acquireTokenSilent({
+          account,
+          scopes: [
+            "User.Read",
+            "Files.ReadWrite"
+          ]
+        });
+
+      const token = tokenResponse.accessToken;
+
+      const base =
+        "https://graph.microsoft.com/v1.0";
+
+      const percorso = base +
+        "/me/drive/root:/DATABASE/GestioneSpese/Sync/sync_test_concorrenza.json";
+
+      const headers = {
+        Authorization: "Bearer " + token
+      };
+
+      // =========================================
+      // 2. LETTURA ETAG INIZIALE
+      // =========================================
+
+      const rispostaInfo = await fetch(
+        percorso,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaInfo.ok) {
+        throw new Error(
+          "Errore lettura metadati: " +
+          rispostaInfo.status
+        );
+      }
+
+      const info = await rispostaInfo.json();
+
+      if (!info.id || !info.eTag) {
+        throw new Error("ID o eTag mancante.");
+      }
+
+      const eTagOriginale = info.eTag;
+
+      const percorsoContenuto = base +
+        "/me/drive/items/" +
+        encodeURIComponent(info.id) +
+        "/content";
+
+      // =========================================
+      // 3. LETTURA CONTENUTO
+      // =========================================
+
+      const rispostaContenuto = await fetch(
+        percorsoContenuto,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaContenuto.ok) {
+        throw new Error(
+          "Errore lettura contenuto: " +
+          rispostaContenuto.status
+        );
+      }
+
+      const contenutoOriginale =
+        await rispostaContenuto.json();
+
+      // =========================================
+      // 4. PRIMA MODIFICA REALE
+      // =========================================
+
+      const contenutoAggiornato = {
+        ...contenutoOriginale,
+        testConcorrenza: "MODIFICA_INTERMEDIA",
+        dataTestConcorrenza:
+          new Date().toISOString()
+      };
+
+      const rispostaPrimaScrittura = await fetch(
+        percorsoContenuto,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "text/plain",
+            "If-Match": eTagOriginale
+          },
+          body: JSON.stringify(
+            contenutoAggiornato,
+            null,
+            2
+          )
+        }
+      );
+
+      if (!rispostaPrimaScrittura.ok) {
+        throw new Error(
+          "Errore prima scrittura: " +
+          rispostaPrimaScrittura.status
+        );
+      }
+
+      console.log(
+        "PRIMA MODIFICA COMPLETATA."
+      );
+
+      // =========================================
+      // 5. SECONDA SCRITTURA CON ETAG VECCHIO
+      // =========================================
+
+      const contenutoObsoleto = {
+        ...contenutoOriginale,
+        testConcorrenza: "SCRITTURA_OBSOLETA"
+      };
+
+      const rispostaSecondaScrittura = await fetch(
+        percorsoContenuto,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "text/plain",
+            "If-Match": eTagOriginale
+          },
+          body: JSON.stringify(
+            contenutoObsoleto,
+            null,
+            2
+          )
+        }
+      );
+
+      console.log(
+        "HTTP SECONDA SCRITTURA:",
+        rispostaSecondaScrittura.status
+      );
+
+      // =========================================
+      // 6. VERIFICA RISULTATO
+      // =========================================
+
+      const rispostaFinale = await fetch(
+        percorsoContenuto,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaFinale.ok) {
+        throw new Error(
+          "Errore lettura finale: " +
+          rispostaFinale.status
+        );
+      }
+
+      const contenutoFinale =
+        await rispostaFinale.json();
+
+      const modificaConservata =
+        contenutoFinale.testConcorrenza ===
+        "MODIFICA_INTERMEDIA";
+
+      const conflittoRilevato =
+        rispostaSecondaScrittura.status === 412;
+
+      console.log(
+        "CONFLITTO RILEVATO:",
+        conflittoRilevato
+      );
+
+      console.log(
+        "MODIFICA CONSERVATA:",
+        modificaConservata
+      );
+
+      return {
+        test: conflittoRilevato && modificaConservata
+          ? "SUPERATO"
+          : "FALLITO",
+
+        conflittoRilevato,
+        modificaConservata,
+
+        file: info.name
+      };
+
+    }
+
     async function salvaSyncProtettoSuOneDrive(
       simulazione = true
     ) {
