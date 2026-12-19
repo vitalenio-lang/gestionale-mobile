@@ -2535,6 +2535,244 @@
       };
     }
 
+    async function preparaSalvataggioSyncProtetto() {
+
+      // =========================================
+      // 1. INIZIALIZZAZIONE MICROSOFT
+      // =========================================
+
+      await inizializzazioneMsal;
+
+      const accounts = msalInstance.getAllAccounts();
+
+      if (accounts.length !== 1) {
+        throw new Error(
+          "È necessario un solo account Microsoft autenticato."
+        );
+      }
+
+      const account = accounts[0];
+
+      const tokenResponse =
+        await msalInstance.acquireTokenSilent({
+          account: account,
+          scopes: [
+            "User.Read",
+            "Files.ReadWrite"
+          ]
+        });
+
+      const token = tokenResponse.accessToken;
+
+      const base =
+        "https://graph.microsoft.com/v1.0";
+
+      const percorso = base +
+        "/me/drive/root:/DATABASE/GestioneSpese/Sync/sync.json";
+
+      const headers = {
+        Authorization: "Bearer " + token
+      };
+
+      // =========================================
+      // 2. LETTURA METADATI SYNC.JSON
+      // =========================================
+
+      const rispostaInfo = await fetch(
+        percorso,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaInfo.ok) {
+        throw new Error(
+          "Errore lettura metadati sync.json: " +
+          rispostaInfo.status
+        );
+      }
+
+      const info = await rispostaInfo.json();
+
+      if (!info.id || !info.eTag) {
+        throw new Error(
+          "ID o eTag di sync.json mancante."
+        );
+      }
+
+      const percorsoContenuto = base +
+        "/me/drive/items/" +
+        encodeURIComponent(info.id) +
+        "/content";
+
+      // =========================================
+      // 3. LETTURA OPERAZIONI REMOTE
+      // =========================================
+
+      const rispostaSync = await fetch(
+        percorsoContenuto,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaSync.ok) {
+        throw new Error(
+          "Errore lettura sync.json: " +
+          rispostaSync.status
+        );
+      }
+
+      const syncJson = await rispostaSync.json();
+
+      const operazioniRemote =
+        syncJson.operazioni ?? syncJson.Operazioni;
+
+      if (!Array.isArray(operazioniRemote)) {
+        throw new Error(
+          "Operazioni remote non valide."
+        );
+      }
+
+      // =========================================
+      // 4. VERIFICA VERSIONE LETTA
+      // =========================================
+
+      const rispostaVerifica = await fetch(
+        percorso,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaVerifica.ok) {
+        throw new Error(
+          "Errore verifica metadati: " +
+          rispostaVerifica.status
+        );
+      }
+
+      const infoVerifica =
+        await rispostaVerifica.json();
+
+      if (
+        infoVerifica.id !== info.id ||
+        infoVerifica.eTag !== info.eTag
+      ) {
+        throw new Error(
+          "sync.json modificato durante la lettura."
+        );
+      }
+
+      // =========================================
+      // 5. LETTURA CONFERME
+      // =========================================
+
+      const conferme =
+        await caricaConfermeDaOneDrive(account);
+
+      // =========================================
+      // 6. COPIA DATI LOCALI
+      // =========================================
+
+      const operazioniLocali =
+        structuredClone(operazioniPendenti);
+
+      const database =
+        structuredClone(movimentiDatabase);
+
+      // =========================================
+      // 7. CONTROLLO DI SICUREZZA
+      // =========================================
+
+      const controllo = verificaSicurezzaSync(
+        operazioniRemote,
+        operazioniLocali,
+        conferme,
+        database
+      );
+
+      // =========================================
+      // 8. PREPARAZIONE JSON
+      // =========================================
+
+      const syncPreparato = {
+        ...syncJson,
+        versione:
+          syncJson.versione ??
+          syncJson.Versione ??
+          1,
+
+        ultimaModifica:
+          new Date().toISOString(),
+
+        operazioni:
+          controllo.daConservare
+      };
+
+      delete syncPreparato.Operazioni;
+      delete syncPreparato.Versione;
+      delete syncPreparato.UltimaModifica;
+
+      // =========================================
+      // 9. RISULTATO DELLA PREPARAZIONE
+      // =========================================
+
+      console.log(
+        "OPERAZIONI REMOTE:",
+        operazioniRemote.length
+      );
+
+      console.log(
+        "OPERAZIONI LOCALI:",
+        operazioniLocali.length
+      );
+
+      console.log(
+        "OPERAZIONI UNITE:",
+        controllo.operazioniUnite.length
+      );
+
+      console.log(
+        "OPERAZIONI RICONCILIATE:",
+        controllo.riconciliate.length
+      );
+
+      console.log(
+        "OPERAZIONI DA CONSERVARE:",
+        controllo.daConservare.length
+      );
+
+      console.log(
+        "ETAG DISPONIBILE:",
+        Boolean(info.eTag)
+      );
+
+      console.log(
+        "PREPARAZIONE COMPLETATA: nessun file modificato."
+      );
+
+      return {
+        simulazione: true,
+
+        fileId: info.id,
+        eTag: info.eTag,
+
+        remote: operazioniRemote.length,
+        locali: operazioniLocali.length,
+
+        unite: controllo.operazioniUnite.length,
+        riconciliate: controllo.riconciliate.length,
+        daConservare: controllo.daConservare.length,
+
+        syncPreparato
+      };
+
+    }
+
     async function simulaSalvataggioSyncSuOneDrive() {
 
       // =========================================
