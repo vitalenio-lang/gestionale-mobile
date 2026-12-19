@@ -3153,60 +3153,6 @@
 
     }
 
-    function testInterruzionePreparazione() {
-
-      // Dati isolati di prova
-      const operazioniTest = [
-        {
-          OperazioneId: "TEST_001",
-          Azione: "INSERT"
-        }
-      ];
-
-      const snapshotIniziale =
-        JSON.stringify(operazioniTest);
-
-      // Simuliamo una modifica
-      operazioniTest.push({
-        OperazioneId: "TEST_002",
-        Azione: "UPDATE"
-      });
-
-      const snapshotFinale =
-        JSON.stringify(operazioniTest);
-
-      try {
-
-        if (snapshotIniziale !== snapshotFinale) {
-
-          throw new Error(
-            "Operazioni locali modificate durante " +
-            "la preparazione. Ripetere il tentativo."
-          );
-
-        }
-
-        console.error(
-          "❌ ERRORE: preparazione non interrotta"
-        );
-
-      } catch (err) {
-
-        console.log(
-          "✅ PREPARAZIONE INTERROTTA:",
-          err.message
-        );
-
-        return {
-          test: "SUPERATO",
-          interruzione: true,
-          scritturaEffettuata: false
-        };
-
-      }
-
-    }
-
     async function simulaSalvataggioSyncSuOneDrive() {
 
       // =========================================
