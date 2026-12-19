@@ -1709,6 +1709,201 @@
       }
     }
 
+    function testRicostruzioneMovimenti() {
+
+      let testSuperati = 0;
+      let testFalliti = 0;
+
+      function verifica(nome, condizione) {
+
+        if (condizione) {
+          console.log("✅ PASS", nome);
+          testSuperati++;
+        } else {
+          console.error("❌ FAIL", nome);
+          testFalliti++;
+        }
+      }
+
+      // Riproduce la logica attuale di ricostruzione
+      // utilizzando esclusivamente array temporanei.
+      function ricostruisciTest(database, pendenti, operazioni) {
+
+        let risultato = database.map(m => ({ ...m }));
+
+        // Applica gli UPDATE pendenti.
+        for (const op of operazioni) {
+
+          if (op.azione !== "UPDATE" || !op.data) {
+            continue;
+          }
+
+          const indice = risultato.findIndex(
+            m => m.syncId === op.syncId
+          );
+
+          if (indice !== -1) {
+            risultato[indice] = {
+              ...risultato[indice],
+              ...op.data
+            };
+          }
+        }
+
+        // Nasconde i movimenti con DELETE pendente.
+        const eliminazioni = new Set(
+          operazioni
+            .filter(op => op.azione === "DELETE")
+            .map(op => op.syncId)
+        );
+
+        risultato = risultato.filter(
+          m => !eliminazioni.has(m.syncId)
+        );
+
+        // Aggiunge i movimenti locali non presenti.
+        const presenti = new Set(
+          risultato.map(m => m.syncId).filter(Boolean)
+        );
+
+        for (const movimento of pendenti) {
+
+          if (!presenti.has(movimento.syncId)) {
+            risultato.push({ ...movimento });
+            presenti.add(movimento.syncId);
+          }
+        }
+
+        return risultato;
+      }
+
+      // =========================================
+      // TEST 1: UPDATE LOCALE PREVALE
+      // =========================================
+
+      const risultato1 = ricostruisciTest(
+        [
+          { syncId: "TEST-1", importo: 10 }
+        ],
+        [],
+        [
+          {
+            syncId: "TEST-1",
+            azione: "UPDATE",
+            statoSync: "INVIATA",
+            data: { syncId: "TEST-1", importo: 20 }
+          },
+          {
+            syncId: "TEST-1",
+            azione: "UPDATE",
+            statoSync: "LOCALE",
+            data: { syncId: "TEST-1", importo: 30 }
+          }
+        ]
+      );
+
+      verifica(
+        "UPDATE locale prevale su UPDATE inviato",
+        risultato1.length === 1 &&
+        risultato1[0].importo === 30
+      );
+
+      // =========================================
+      // TEST 2: DELETE LOCALE NASCONDE
+      // =========================================
+
+      const risultato2 = ricostruisciTest(
+        [
+          { syncId: "TEST-2", importo: 10 }
+        ],
+        [],
+        [
+          {
+            syncId: "TEST-2",
+            azione: "UPDATE",
+            statoSync: "INVIATA",
+            data: { syncId: "TEST-2", importo: 20 }
+          },
+          {
+            syncId: "TEST-2",
+            azione: "DELETE",
+            statoSync: "LOCALE"
+          }
+        ]
+      );
+
+      verifica(
+        "DELETE locale nasconde il movimento",
+        risultato2.length === 0
+      );
+
+      // =========================================
+      // TEST 3: INSERT INVIATO SENZA DUPLICATI
+      // =========================================
+
+      const risultato3 = ricostruisciTest(
+        [
+          { syncId: "TEST-3", importo: 10 }
+        ],
+        [
+          { syncId: "TEST-3", importo: 10 }
+        ],
+        [
+          {
+            syncId: "TEST-3",
+            azione: "INSERT",
+            statoSync: "INVIATA"
+          }
+        ]
+      );
+
+      verifica(
+        "INSERT inviato non genera duplicati",
+        risultato3.length === 1
+      );
+
+      // =========================================
+      // TEST 4: INSERT LOCALE VISIBILE
+      // =========================================
+
+      const risultato4 = ricostruisciTest(
+        [],
+        [
+          { syncId: "TEST-4", importo: 50 }
+        ],
+        [
+          {
+            syncId: "TEST-4",
+            azione: "INSERT",
+            statoSync: "LOCALE"
+          }
+        ]
+      );
+
+      verifica(
+        "INSERT locale rimane visibile",
+        risultato4.length === 1 &&
+        risultato4[0].importo === 50
+      );
+
+      // =========================================
+      // RISULTATO FINALE
+      // =========================================
+
+      console.log(
+        "TEST RICOSTRUZIONE TERMINATO"
+      );
+
+      console.log(
+        "Test superati:", testSuperati
+      );
+
+      console.log(
+        "Test falliti:", testFalliti
+      );
+
+    }
+
     function aggiornaHome() {
 
       const totaleEntrate = movimenti
