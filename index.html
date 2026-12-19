@@ -2786,7 +2786,7 @@
         );
       }
 
-      const ultimaAzionePerSyncId = new Map();
+      const ultimoDeletePerSyncId = new Map();
       const sequenzeAmbigue = [];
 
       for (let i = 0; i < operazioni.length; i++) {
@@ -2799,35 +2799,41 @@
           );
         }
 
-        const precedente = ultimaAzionePerSyncId.get(
-          op.syncId
-        );
+        // Memorizza l'ultimo DELETE.
+        if (op.azione === "DELETE") {
 
-        if (
-          op.azione === "INSERT" &&
-          precedente?.azione === "DELETE"
-        ) {
+          ultimoDeletePerSyncId.set(
+            op.syncId,
+            {
+              indice: i,
+              operazioneId: op.operazioneId
+            }
+          );
 
-          sequenzeAmbigue.push({
-            syncId: op.syncId,
-            indiceDelete: precedente.indice,
-            indiceInsert: i,
-            operazioneDelete:
-              precedente.operazioneId,
-            operazioneInsert:
-              op.operazioneId
-          });
-
+          continue;
         }
 
-        ultimaAzionePerSyncId.set(
-          op.syncId,
-          {
-            azione: op.azione,
-            indice: i,
-            operazioneId: op.operazioneId
+        // Un INSERT successivo a un DELETE
+        // con lo stesso SyncId è ambiguo.
+        if (op.azione === "INSERT") {
+
+          const deletePrecedente =
+            ultimoDeletePerSyncId.get(op.syncId);
+
+          if (deletePrecedente) {
+
+            sequenzeAmbigue.push({
+              syncId: op.syncId,
+              indiceDelete: deletePrecedente.indice,
+              indiceInsert: i,
+              operazioneDelete:
+                deletePrecedente.operazioneId,
+              operazioneInsert:
+                op.operazioneId
+            });
+
           }
-        );
+        }
       }
 
       return {
