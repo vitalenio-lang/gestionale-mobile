@@ -2234,7 +2234,8 @@
     function unisciOperazioniSync(
       operazioniRemote,
       operazioniLocali,
-      conferme
+      conferme,
+      conservaConfermate = false
     ) {
 
       if (
@@ -2250,8 +2251,6 @@
       const risultato = [];
       const operazioniPerId = new Map();
 
-      // Confronta due operazioni ignorando soltanto
-      // lo stato locale di sincronizzazione.
       function contenutoOperazione(op) {
 
         const {
@@ -2262,7 +2261,6 @@
         return JSON.stringify(contenuto);
       }
 
-      // Verifica una conferma COMPLETATA esatta.
       function operazioneConfermata(op) {
 
         return conferme.some(c =>
@@ -2287,14 +2285,16 @@
           );
         }
 
-        // Esclude le operazioni già confermate.
-        if (operazioneConfermata(op)) {
+        // Esclude le confermate soltanto se richiesto.
+        if (
+          !conservaConfermate &&
+          operazioneConfermata(op)
+        ) {
           return;
         }
 
-        const precedente = operazioniPerId.get(
-          op.operazioneId
-        );
+        const precedente =
+          operazioniPerId.get(op.operazioneId);
 
         if (precedente) {
 
@@ -2310,7 +2310,6 @@
             );
           }
 
-          // Duplicato identico: non lo aggiunge.
           return;
         }
 
@@ -2324,18 +2323,19 @@
         });
       }
 
-      // Prima conserva le operazioni remote.
+      // Prima le operazioni remote.
       for (const op of operazioniRemote) {
         aggiungiOperazione(op);
       }
 
-      // Poi aggiunge le operazioni locali.
+      // Poi le operazioni locali.
       for (const op of operazioniLocali) {
         aggiungiOperazione(op);
       }
 
       return risultato;
     }
+
     function calcolaPuliziaSync(operazioni, conferme) {
 
       if (!Array.isArray(operazioni) ||
@@ -2785,10 +2785,6 @@
       database
     ) {
 
-      // =========================================
-      // 1. VERIFICA PARAMETRI
-      // =========================================
-
       if (
         !Array.isArray(operazioniRemote) ||
         !Array.isArray(operazioniLocali) ||
@@ -2800,21 +2796,16 @@
         );
       }
 
-      // =========================================
-      // 2. UNIONE OPERAZIONI
-      // =========================================
-
+      // 1. Unisce senza eliminare le confermate.
       const operazioniUnite =
         unisciOperazioniSync(
           operazioniRemote,
           operazioniLocali,
-          conferme
+          conferme,
+          true
         );
 
-      // =========================================
-      // 3. VERIFICA SEQUENZE AMBIGUE
-      // =========================================
-
+      // 2. Controlla le sequenze ambigue.
       const controlloSequenze =
         verificaSequenzeAmbigue(operazioniUnite);
 
@@ -2827,20 +2818,13 @@
         );
       }
 
-      // =========================================
-      // 4. CALCOLO RICONCILIAZIONE
-      // =========================================
-
+      // 3. Verifica la riconciliazione.
       const riconciliazione =
         calcolaOperazioniRiconciliate(
           operazioniUnite,
           conferme,
           database
         );
-
-      // =========================================
-      // 5. RISULTATO
-      // =========================================
 
       return {
         sicuro: true,
