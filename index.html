@@ -2248,7 +2248,19 @@
       }
 
       const risultato = [];
-      const identificativi = new Set();
+      const operazioniPerId = new Map();
+
+      // Confronta due operazioni ignorando soltanto
+      // lo stato locale di sincronizzazione.
+      function contenutoOperazione(op) {
+
+        const {
+          statoSync,
+          ...contenuto
+        } = op;
+
+        return JSON.stringify(contenuto);
+      }
 
       // Verifica una conferma COMPLETATA esatta.
       function operazioneConfermata(op) {
@@ -2275,36 +2287,55 @@
           );
         }
 
-        // Non aggiunge operazioni già confermate.
+        // Esclude le operazioni già confermate.
         if (operazioneConfermata(op)) {
           return;
         }
 
-        // Evita duplicati dello stesso OperazioneId.
-        if (identificativi.has(op.operazioneId)) {
+        const precedente = operazioniPerId.get(
+          op.operazioneId
+        );
+
+        if (precedente) {
+
+          if (
+            contenutoOperazione(precedente) !==
+            contenutoOperazione(op)
+          ) {
+
+            throw new Error(
+              "CONFLITTO: OperazioneId duplicato " +
+              "con dati differenti: " +
+              op.operazioneId
+            );
+          }
+
+          // Duplicato identico: non lo aggiunge.
           return;
         }
 
-        identificativi.add(op.operazioneId);
+        operazioniPerId.set(
+          op.operazioneId,
+          op
+        );
 
         risultato.push({
           ...op
         });
       }
 
-      // Prima le operazioni già presenti su OneDrive.
+      // Prima conserva le operazioni remote.
       for (const op of operazioniRemote) {
         aggiungiOperazione(op);
       }
 
-      // Poi le nuove operazioni locali.
+      // Poi aggiunge le operazioni locali.
       for (const op of operazioniLocali) {
         aggiungiOperazione(op);
       }
 
       return risultato;
     }
-
     function calcolaPuliziaSync(operazioni, conferme) {
 
       if (!Array.isArray(operazioni) ||
