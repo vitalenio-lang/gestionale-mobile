@@ -3244,37 +3244,70 @@
       }
 
       // =========================================
-      // 3. CONFRONTO JSON
+      // 3. CONFRONTO COMPLETO
       // =========================================
 
-      const previsto =
+      const previstoCompleto =
         JSON.stringify(contenutoPrevisto);
 
-      const attuale =
+      const attualeCompleto =
         JSON.stringify(contenutoAttuale);
 
-      const corrisponde =
-        previsto === attuale;
+      if (previstoCompleto === attualeCompleto) {
+
+        return {
+          stato: "CONTENUTO_CORRISPONDENTE",
+          corrisponde: true,
+          verificaCompletata: false,
+          ripetizioneAutomatica: false
+        };
+
+      }
 
       // =========================================
-      // 4. RISULTATO
+      // 4. CONFRONTO SENZA ULTIMAMODIFICA
+      // =========================================
+
+      const previstoSenzaData =
+        structuredClone(contenutoPrevisto);
+
+      const attualeSenzaData =
+        structuredClone(contenutoAttuale);
+
+      delete previstoSenzaData.ultimaModifica;
+      delete attualeSenzaData.ultimaModifica;
+
+      const ugualiSenzaData =
+        JSON.stringify(previstoSenzaData) ===
+        JSON.stringify(attualeSenzaData);
+
+      if (ugualiSenzaData) {
+
+        return {
+          stato: "SOLO_DATA_DIFFERENTE",
+          corrisponde: false,
+          operazioniCorrispondenti: true,
+          verificaCompletata: false,
+          ripetizioneAutomatica: false
+        };
+
+      }
+
+      // =========================================
+      // 5. CONTENUTO DIFFERENTE
       // =========================================
 
       return {
-        stato: corrisponde
-          ? "CONTENUTO_CORRISPONDENTE"
-          : "CONTENUTO_DIFFERENTE",
-
-        corrisponde,
-
-        // Non equivale a confermare il PUT
+        stato: "CONTENUTO_DIFFERENTE",
+        corrisponde: false,
+        operazioniCorrispondenti:
+          JSON.stringify(contenutoPrevisto.operazioni) ===
+          JSON.stringify(contenutoAttuale.operazioni),
         verificaCompletata: false,
-
         ripetizioneAutomatica: false
       };
 
     }
-
     async function verificaEsitoIncertoSuOneDrive(
       fileIdOriginale,
       contenutoPrevisto
