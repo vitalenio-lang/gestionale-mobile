@@ -3275,6 +3275,192 @@
 
     }
 
+    async function verificaEsitoIncertoSuOneDrive(
+      fileIdOriginale,
+      contenutoPrevisto
+    ) {
+
+      // =========================================
+      // 1. VALIDAZIONE PARAMETRI
+      // =========================================
+
+      if (
+        !fileIdOriginale ||
+        !contenutoPrevisto ||
+        typeof contenutoPrevisto !== "object" ||
+        !Array.isArray(contenutoPrevisto.operazioni)
+      ) {
+
+        throw new Error(
+          "Parametri verifica esito incerto non validi."
+        );
+
+      }
+
+      // =========================================
+      // 2. INIZIALIZZAZIONE MICROSOFT
+      // =========================================
+
+      await inizializzazioneMsal;
+
+      const accounts = msalInstance.getAllAccounts();
+
+      if (accounts.length !== 1) {
+
+        throw new Error(
+          "È necessario un solo account Microsoft autenticato."
+        );
+
+      }
+
+      const account = accounts[0];
+
+      const tokenResponse =
+        await msalInstance.acquireTokenSilent({
+          account,
+          scopes: [
+            "User.Read",
+            "Files.ReadWrite"
+          ]
+        });
+
+      const token = tokenResponse.accessToken;
+
+      const base =
+        "https://graph.microsoft.com/v1.0";
+
+      const percorso = base +
+        "/me/drive/root:/DATABASE/GestioneSpese/Sync/sync.json";
+
+      const headers = {
+        Authorization: "Bearer " + token
+      };
+
+      // =========================================
+      // 3. LETTURA METADATI
+      // =========================================
+
+      const rispostaInfo = await fetch(
+        percorso,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaInfo.ok) {
+
+        throw new Error(
+          "Errore lettura metadati sync.json: " +
+          rispostaInfo.status
+        );
+
+      }
+
+      const info = await rispostaInfo.json();
+
+      if (!info.id || !info.eTag) {
+
+        throw new Error(
+          "ID o eTag di sync.json mancante."
+        );
+
+      }
+
+      // =========================================
+      // 4. LETTURA CONTENUTO
+      // =========================================
+
+      const percorsoContenuto = base +
+        "/me/drive/items/" +
+        encodeURIComponent(info.id) +
+        "/content";
+
+      const rispostaContenuto = await fetch(
+        percorsoContenuto,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaContenuto.ok) {
+
+        throw new Error(
+          "Errore lettura contenuto sync.json: " +
+          rispostaContenuto.status
+        );
+
+      }
+
+      const contenutoAttuale =
+        await rispostaContenuto.json();
+
+      // =========================================
+      // 5. VERIFICA IDENTITÀ E VERSIONE
+      // =========================================
+
+      const rispostaVerifica = await fetch(
+        percorso,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaVerifica.ok) {
+
+        throw new Error(
+          "Errore verifica metadati sync.json: " +
+          rispostaVerifica.status
+        );
+
+      }
+
+      const infoVerifica =
+        await rispostaVerifica.json();
+
+      if (
+        infoVerifica.id !== info.id ||
+        infoVerifica.eTag !== info.eTag
+      ) {
+
+        throw new Error(
+          "sync.json modificato durante la verifica."
+        );
+
+      }
+
+      // =========================================
+      // 6. CONFRONTO
+      // =========================================
+
+      const risultato = confrontaEsitoSyncIncerto(
+        fileIdOriginale,
+        info.id,
+        contenutoPrevisto,
+        contenutoAttuale
+      );
+
+      console.log(
+        "STATO VERIFICA ESITO INCERTO:",
+        risultato.stato
+      );
+
+      console.log(
+        "CONTENUTO CORRISPONDENTE:",
+        risultato.corrisponde
+      );
+
+      console.log(
+        "RIPETIZIONE AUTOMATICA:",
+        risultato.ripetizioneAutomatica
+      );
+
+      return risultato;
+
+    }
+
     async function preparaSalvataggioSyncProtetto() {
 
       // =========================================
