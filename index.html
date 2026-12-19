@@ -3743,24 +3743,38 @@
       }
 
       // =========================================
-      // 6. CONFRONTO
+      // 6. VERIFICA COMPLESSIVA
       // =========================================
 
-      const risultato = confrontaEsitoSyncIncerto(
+      const risultato = verificaComplessivaEsitoSync(
         fileIdOriginale,
         info.id,
         contenutoPrevisto,
         contenutoAttuale
       );
 
+      // =========================================
+      // 7. RIEPILOGO
+      // =========================================
+
       console.log(
-        "STATO VERIFICA ESITO INCERTO:",
+        "STATO VERIFICA COMPLESSIVA:",
         risultato.stato
       );
 
       console.log(
         "CONTENUTO CORRISPONDENTE:",
-        risultato.corrisponde
+        risultato.contenutoCorrispondente
+      );
+
+      console.log(
+        "CONTROLLO OPERAZIONI SUPERATO:",
+        risultato.controlloOperazioniSuperato
+      );
+
+      console.log(
+        "VERIFICA COMPLETATA:",
+        risultato.verificaCompletata
       );
 
       console.log(
