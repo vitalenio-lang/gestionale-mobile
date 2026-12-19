@@ -2439,32 +2439,42 @@
 
     async function mostraOperazioniPendenti() {
 
+      // =========================================
+      // 1. PREPARAZIONE DATI LOCALI
+      // =========================================
+
       const syncJson = {
         versione: 1,
         ultimaModifica: new Date().toISOString(),
-        operazioni: operazioniPendenti,
+        operazioni: structuredClone(operazioniPendenti)
       };
 
-      alert(JSON.stringify(syncJson, null, 2));
+      // =========================================
+      // 2. VISUALIZZAZIONE
+      // =========================================
 
+      alert(
+        JSON.stringify(syncJson, null, 2)
+      );
 
-      try {
+      // =========================================
+      // 3. MESSAGGIO DI SICUREZZA
+      // =========================================
 
-        await salvaSyncSuOneDrive();
+      console.log(
+        "DEBUG SYNC: sola visualizzazione."
+      );
 
-        alert(
-          "sync.json salvato su OneDrive"
-        );
+      console.log(
+        "Nessuna scrittura effettuata su OneDrive."
+      );
 
-      } catch (err) {
+      return {
+        visualizzato: true,
+        salvato: false,
+        operazioni: syncJson.operazioni.length
+      };
 
-        console.error(err);
-
-        alert(
-          "Errore OneDrive: " +
-          err.message
-        );
-      }
     }
 
     function resetSync() {
