@@ -3193,6 +3193,79 @@
 
     }
 
+    function verificaComplessivaEsitoSync(
+      fileIdOriginale,
+      fileIdAttuale,
+      contenutoPrevisto,
+      contenutoAttuale
+    ) {
+
+      // =========================================
+      // 1. CONFRONTO CONTENUTO
+      // =========================================
+
+      const confronto = confrontaEsitoSyncIncerto(
+        fileIdOriginale,
+        fileIdAttuale,
+        contenutoPrevisto,
+        contenutoAttuale
+      );
+
+      // =========================================
+      // 2. CONTROLLO PRELIMINARE
+      // =========================================
+
+      if (
+        confronto.stato === "IDENTITA_NON_CORRISPONDENTE" ||
+        confronto.stato === "CONTENUTO_NON_VALIDO"
+      ) {
+
+        return {
+          stato: confronto.stato,
+          contenutoCorrispondente: false,
+          controlloOperazioniSuperato: false,
+          verificaCompletata: false,
+          ripetizioneAutomatica: false
+        };
+
+      }
+
+      // =========================================
+      // 3. VERIFICA OPERAZIONI
+      // =========================================
+
+      const controlloOperazioni =
+        verificaPresenzaOperazioniSync(
+          contenutoPrevisto.operazioni,
+          contenutoAttuale.operazioni
+        );
+
+      // =========================================
+      // 4. RISULTATO COMPLESSIVO
+      // =========================================
+
+      return {
+
+        stato: confronto.stato,
+
+        contenutoCorrispondente:
+          confronto.corrisponde,
+
+        controlloOperazioniSuperato:
+          controlloOperazioni.controlloPresenzaSuperato,
+
+        dettaglioOperazioni:
+          controlloOperazioni,
+
+        // Non conferma il PUT
+        verificaCompletata: false,
+
+        ripetizioneAutomatica: false
+
+      };
+
+    }
+
     function verificaPresenzaOperazioniSync(
       operazioniPreviste,
       operazioniRemote
