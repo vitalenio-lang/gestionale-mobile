@@ -3206,17 +3206,16 @@
         !Array.isArray(operazioniPreviste) ||
         !Array.isArray(operazioniRemote)
       ) {
-
         throw new Error(
           "Gli elenchi delle operazioni devono essere array."
         );
-
       }
 
       // =========================================
-      // 2. CONTEGGIO IDENTIFICATIVI
+      // 2. INDICIZZAZIONE OPERAZIONI REMOTE
       // =========================================
 
+      const mappaRemote = new Map();
       const conteggi = new Map();
 
       for (const operazione of operazioniRemote) {
@@ -3225,11 +3224,9 @@
           !operazione ||
           !operazione.OperazioneId
         ) {
-
           throw new Error(
             "Operazione remota senza OperazioneId."
           );
-
         }
 
         const id = operazione.OperazioneId;
@@ -3239,6 +3236,10 @@
           (conteggi.get(id) || 0) + 1
         );
 
+        if (!mappaRemote.has(id)) {
+          mappaRemote.set(id, operazione);
+        }
+
       }
 
       // =========================================
@@ -3246,6 +3247,7 @@
       // =========================================
 
       const mancanti = [];
+      const contenutoDifferente = [];
 
       for (const operazione of operazioniPreviste) {
 
@@ -3253,19 +3255,28 @@
           !operazione ||
           !operazione.OperazioneId
         ) {
-
           throw new Error(
             "Operazione prevista senza OperazioneId."
           );
+        }
+
+        const id = operazione.OperazioneId;
+
+        if (!mappaRemote.has(id)) {
+
+          mancanti.push(id);
+          continue;
 
         }
 
-        if (!conteggi.has(operazione.OperazioneId)) {
+        const operazioneRemota =
+          mappaRemote.get(id);
 
-          mancanti.push(
-            operazione.OperazioneId
-          );
-
+        if (
+          JSON.stringify(operazione) !==
+          JSON.stringify(operazioneRemota)
+        ) {
+          contenutoDifferente.push(id);
         }
 
       }
@@ -3294,18 +3305,27 @@
       const nessunDuplicato =
         duplicati.length === 0;
 
+      const contenutiCorrispondenti =
+        contenutoDifferente.length === 0;
+
       return {
 
         tuttePresenti,
 
         nessunDuplicato,
 
+        contenutiCorrispondenti,
+
         mancanti,
 
         duplicati,
 
-        verificaCompletata:
-          tuttePresenti && nessunDuplicato,
+        contenutoDifferente,
+
+        controlloPresenzaSuperato:
+          tuttePresenti &&
+          nessunDuplicato &&
+          contenutiCorrispondenti,
 
         ripetizioneAutomatica: false
 
