@@ -3193,6 +3193,88 @@
 
     }
 
+    function confrontaEsitoSyncIncerto(
+      fileIdOriginale,
+      fileIdAttuale,
+      contenutoPrevisto,
+      contenutoAttuale
+    ) {
+
+      // =========================================
+      // 1. VERIFICA IDENTIFICATIVI
+      // =========================================
+
+      if (
+        !fileIdOriginale ||
+        !fileIdAttuale ||
+        fileIdOriginale !== fileIdAttuale
+      ) {
+
+        return {
+          stato: "IDENTITA_NON_CORRISPONDENTE",
+          corrisponde: false,
+          verificaCompletata: false,
+          ripetizioneAutomatica: false
+        };
+
+      }
+
+      // =========================================
+      // 2. VALIDAZIONE CONTENUTI
+      // =========================================
+
+      if (
+        !contenutoPrevisto ||
+        !contenutoAttuale ||
+        typeof contenutoPrevisto !== "object" ||
+        typeof contenutoAttuale !== "object" ||
+        Array.isArray(contenutoPrevisto) ||
+        Array.isArray(contenutoAttuale) ||
+        !Array.isArray(contenutoPrevisto.operazioni) ||
+        !Array.isArray(contenutoAttuale.operazioni)
+      ) {
+
+        return {
+          stato: "CONTENUTO_NON_VALIDO",
+          corrisponde: false,
+          verificaCompletata: false,
+          ripetizioneAutomatica: false
+        };
+
+      }
+
+      // =========================================
+      // 3. CONFRONTO JSON
+      // =========================================
+
+      const previsto =
+        JSON.stringify(contenutoPrevisto);
+
+      const attuale =
+        JSON.stringify(contenutoAttuale);
+
+      const corrisponde =
+        previsto === attuale;
+
+      // =========================================
+      // 4. RISULTATO
+      // =========================================
+
+      return {
+        stato: corrisponde
+          ? "CONTENUTO_CORRISPONDENTE"
+          : "CONTENUTO_DIFFERENTE",
+
+        corrisponde,
+
+        // Non equivale a confermare il PUT
+        verificaCompletata: false,
+
+        ripetizioneAutomatica: false
+      };
+
+    }
+
     async function preparaSalvataggioSyncProtetto() {
 
       // =========================================
