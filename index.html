@@ -2535,6 +2535,90 @@
       };
     }
 
+    async function simulaSalvataggioSyncSuOneDrive() {
+
+      // =========================================
+      // 1. INIZIALIZZAZIONE MICROSOFT
+      // =========================================
+
+      await inizializzazioneMsal;
+
+      const accounts = msalInstance.getAllAccounts();
+
+      if (accounts.length !== 1) {
+        throw new Error(
+          "È necessario un solo account Microsoft autenticato."
+        );
+      }
+
+      const account = accounts[0];
+
+      // =========================================
+      // 2. LETTURA OPERAZIONI REMOTE
+      // =========================================
+
+      const operazioniRemote =
+        await caricaSyncDaOneDrive();
+
+      // =========================================
+      // 3. LETTURA CONFERME
+      // =========================================
+
+      const conferme =
+        await caricaConfermeDaOneDrive(account);
+
+      // =========================================
+      // 4. COPIA OPERAZIONI LOCALI
+      // =========================================
+
+      const operazioniLocali =
+        operazioniPendenti.map(op => ({
+          ...op
+        }));
+
+      // =========================================
+      // 5. UNIONE PROTETTA
+      // =========================================
+
+      const operazioniUnite =
+        unisciOperazioniSync(
+          operazioniRemote,
+          operazioniLocali,
+          conferme
+        );
+
+      // =========================================
+      // 6. RISULTATI DELLA SIMULAZIONE
+      // =========================================
+
+      console.log(
+        "OPERAZIONI REMOTE:",
+        operazioniRemote.length
+      );
+
+      console.log(
+        "OPERAZIONI LOCALI:",
+        operazioniLocali.length
+      );
+
+      console.log(
+        "OPERAZIONI UNITE:",
+        operazioniUnite.length
+      );
+
+      console.log(
+        "SIMULAZIONE: nessun file modificato."
+      );
+
+      return {
+        simulazione: true,
+        remote: operazioniRemote.length,
+        locali: operazioniLocali.length,
+        unite: operazioniUnite.length
+      };
+
+    }
+
     async function salvaSyncSuOneDrive() {
 
       // Verifica l'autenticazione Microsoft
