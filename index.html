@@ -1393,6 +1393,26 @@
       );
     }
 
+    function statoOperazione(op) {
+
+      if (!op || typeof op !== "object") {
+        return "NON_VALIDA";
+      }
+
+      const statiValidi = [
+        "LOCALE",
+        "INVIATA",
+        "CONFERMATA"
+      ];
+
+      if (statiValidi.includes(op.statoSync)) {
+        return op.statoSync;
+      }
+
+      // Compatibilità con le operazioni precedenti
+      return "LOCALE";
+    }
+
     function registraOperazione(syncId, azione, movimento = null) {
 
       if (!syncId) {
