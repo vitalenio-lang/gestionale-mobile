@@ -3334,7 +3334,25 @@
       }
 
       // =========================================
-      // 7. RISULTATO
+      // 7. VERIFICA ORDINE OPERAZIONI
+      // =========================================
+
+      const ordinePrevisto =
+        operazioniPreviste.map(
+          op => op.OperazioneId
+        );
+
+      const ordineRemoto =
+        operazioniRemote.map(
+          op => op.OperazioneId
+        );
+
+      const ordineCorrispondente =
+        JSON.stringify(ordinePrevisto) ===
+        JSON.stringify(ordineRemoto);
+
+      // =========================================
+      // 8. RISULTATO
       // =========================================
 
       const tuttePresenti =
@@ -3355,6 +3373,8 @@
 
         contenutiCorrispondenti,
 
+        ordineCorrispondente,
+
         mancanti,
 
         duplicati,
@@ -3366,7 +3386,8 @@
         controlloPresenzaSuperato:
           tuttePresenti &&
           nessunDuplicato &&
-          contenutiCorrispondenti,
+          contenutiCorrispondenti &&
+          ordineCorrispondente,
 
         ripetizioneAutomatica: false
 
