@@ -2746,6 +2746,86 @@
       };
     }
 
+    async function salvaSyncProtettoSuOneDrive(
+      simulazione = true
+    ) {
+
+      // =========================================
+      // 1. PREPARAZIONE PROTETTA
+      // =========================================
+
+      const preparazione =
+        await preparaSalvataggioSyncProtetto();
+
+      // =========================================
+      // 2. CONTROLLO RISULTATO
+      // =========================================
+
+      if (
+        !preparazione ||
+        !preparazione.syncPreparato ||
+        !Array.isArray(
+          preparazione.syncPreparato.operazioni
+        )
+      ) {
+        throw new Error(
+          "Preparazione sincronizzazione non valida."
+        );
+      }
+
+      // =========================================
+      // 3. RIEPILOGO
+      // =========================================
+
+      console.log(
+        "OPERAZIONI REMOTE:",
+        preparazione.remote
+      );
+
+      console.log(
+        "OPERAZIONI LOCALI:",
+        preparazione.locali
+      );
+
+      console.log(
+        "OPERAZIONI DA CONSERVARE:",
+        preparazione.daConservare
+      );
+
+      console.log(
+        "ETAG DISPONIBILE:",
+        Boolean(preparazione.eTag)
+      );
+
+      // =========================================
+      // 4. MODALITÀ SIMULAZIONE
+      // =========================================
+
+      if (simulazione) {
+
+        console.log(
+          "SIMULAZIONE: sync.json NON modificato."
+        );
+
+        return {
+          simulazione: true,
+          salvato: false,
+          operazioni:
+            preparazione.syncPreparato.operazioni.length
+        };
+      }
+
+      // =========================================
+      // 5. SCRITTURA DISABILITATA
+      // =========================================
+
+      throw new Error(
+        "Salvataggio reale non ancora abilitato. " +
+        "Utilizzare esclusivamente la simulazione."
+      );
+
+    }
+
     async function preparaSalvataggioSyncProtetto() {
 
       // =========================================
