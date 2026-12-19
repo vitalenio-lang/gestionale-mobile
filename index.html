@@ -2535,6 +2535,217 @@
       };
     }
 
+    async function testSalvataggioProtettoOneDrive(
+      simulazione = true
+    ) {
+
+      // 1. Inizializzazione Microsoft
+      await inizializzazioneMsal;
+
+      const accounts = msalInstance.getAllAccounts();
+
+      if (accounts.length !== 1) {
+        throw new Error(
+          "È necessario un solo account Microsoft autenticato."
+        );
+      }
+
+      const account = accounts[0];
+
+      const tokenResponse =
+        await msalInstance.acquireTokenSilent({
+          account,
+          scopes: [
+            "User.Read",
+            "Files.ReadWrite"
+          ]
+        });
+
+      const token = tokenResponse.accessToken;
+
+      const base = "https://graph.microsoft.com/v1.0";
+
+      const percorso = base +
+        "/me/drive/root:/DATABASE/GestioneSpese/Sync/sync_test_concorrenza.json";
+
+      const headers = {
+        Authorization: "Bearer " + token
+      };
+
+      // 2. Lettura metadati
+      const rispostaInfo = await fetch(
+        percorso,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaInfo.ok) {
+        throw new Error(
+          "Errore lettura metadati: " +
+          rispostaInfo.status
+        );
+      }
+
+      const info = await rispostaInfo.json();
+
+      if (!info.id || !info.eTag) {
+        throw new Error("ID o eTag mancante.");
+      }
+
+      const percorsoContenuto = base +
+        "/me/drive/items/" +
+        encodeURIComponent(info.id) +
+        "/content";
+
+      // 3. Lettura contenuto
+      const rispostaContenuto = await fetch(
+        percorsoContenuto,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaContenuto.ok) {
+        throw new Error(
+          "Errore lettura contenuto: " +
+          rispostaContenuto.status
+        );
+      }
+
+      const contenutoOriginale =
+        await rispostaContenuto.json();
+
+      // 4. Preparazione contenuto
+      const contenutoNuovo = {
+        ...contenutoOriginale,
+        verificaConcorrenza:
+          "TEST_SALVATAGGIO_PROTETTO",
+        dataTest: new Date().toISOString()
+      };
+
+      console.log("FILE DI TEST:", info.name);
+      console.log(
+        "ETAG DISPONIBILE:",
+        Boolean(info.eTag)
+      );
+
+      // 5. Simulazione
+      if (simulazione) {
+
+        console.log(
+          "SIMULAZIONE: nessuna scrittura effettuata."
+        );
+
+        return {
+          simulazione: true,
+          salvato: false,
+          file: info.name
+        };
+      }
+
+      // 6. Verifica eTag
+      const rispostaVerifica = await fetch(
+        percorso,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaVerifica.ok) {
+        throw new Error(
+          "Errore verifica eTag: " +
+          rispostaVerifica.status
+        );
+      }
+
+      const infoVerifica =
+        await rispostaVerifica.json();
+
+      if (
+        infoVerifica.id !== info.id ||
+        infoVerifica.eTag !== info.eTag
+      ) {
+        throw new Error(
+          "File modificato durante la preparazione."
+        );
+      }
+
+      // 7. Scrittura con If-Match
+      const rispostaSalvataggio = await fetch(
+        percorsoContenuto,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "text/plain",
+            "If-Match": info.eTag
+          },
+          body: JSON.stringify(
+            contenutoNuovo,
+            null,
+            2
+          )
+        }
+      );
+
+      if (rispostaSalvataggio.status === 412) {
+        throw new Error(
+          "Conflitto eTag: scrittura annullata."
+        );
+      }
+
+      if (!rispostaSalvataggio.ok) {
+        throw new Error(
+          "Errore salvataggio: " +
+          rispostaSalvataggio.status
+        );
+      }
+
+      // 8. Verifica contenuto finale
+      const rispostaFinale = await fetch(
+        percorsoContenuto,
+        {
+          headers,
+          cache: "no-store"
+        }
+      );
+
+      if (!rispostaFinale.ok) {
+        throw new Error(
+          "Errore verifica finale: " +
+          rispostaFinale.status
+        );
+      }
+
+      const contenutoFinale =
+        await rispostaFinale.json();
+
+      if (
+        contenutoFinale.verificaConcorrenza !==
+        contenutoNuovo.verificaConcorrenza ||
+        contenutoFinale.dataTest !==
+        contenutoNuovo.dataTest
+      ) {
+        throw new Error(
+          "Contenuto finale non corrispondente."
+        );
+      }
+
+      console.log(
+        "SALVATAGGIO PROTETTO VERIFICATO."
+      );
+
+      return {
+        simulazione: false,
+        salvato: true,
+        file: info.name
+      };
+    }
+
     async function preparaSalvataggioSyncProtetto() {
 
       // =========================================
