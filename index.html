@@ -2797,6 +2797,10 @@
       const riconciliate = [];
       const nonRiconciliate = [];
 
+      // =========================================
+      // VERIFICA CONFERMA
+      // =========================================
+
       function confermaCompletata(op) {
 
         return conferme.some(c =>
@@ -2806,6 +2810,10 @@
           (c.Esito ?? c.esito) === "COMPLETATA"
         );
       }
+
+      // =========================================
+      // CONFRONTO DATI UPDATE
+      // =========================================
 
       function datiCoincidono(pendente, movimentoDatabase) {
 
@@ -2838,6 +2846,25 @@
         });
       }
 
+      // =========================================
+      // CERCA DELETE SUCCESSIVO CONFERMATO
+      // =========================================
+
+      function esisteDeleteSuccessivo(indice, syncId) {
+
+        return operazioni
+          .slice(indice + 1)
+          .some(op =>
+            op.syncId === syncId &&
+            op.azione === "DELETE" &&
+            confermaCompletata(op)
+          );
+      }
+
+      // =========================================
+      // ANALISI OPERAZIONI
+      // =========================================
+
       for (let i = 0; i < operazioni.length; i++) {
 
         const op = operazioni[i];
@@ -2853,36 +2880,56 @@
 
         let verificata = false;
 
+        // ======================================
+        // INSERT
+        // ======================================
+
         if (op.azione === "INSERT") {
 
-          // Caso normale: INSERT presente nel database.
           if (movimentoDatabase) {
 
             verificata = true;
 
-          } else {
+          } else if (
+            esisteDeleteSuccessivo(i, op.syncId)
+          ) {
 
-            // Caso particolare:
-            // INSERT seguito da DELETE confermato.
-            const deleteSuccessivo = operazioni
-              .slice(i + 1)
-              .some(successiva =>
-                successiva.syncId === op.syncId &&
-                successiva.azione === "DELETE" &&
-                confermaCompletata(successiva)
-              );
+            verificata = true;
 
-            if (deleteSuccessivo) {
-              verificata = true;
-            }
           }
 
-        } else if (op.azione === "UPDATE") {
+        }
 
-          verificata =
-            datiCoincidono(op.data, movimentoDatabase);
+        // ======================================
+        // UPDATE
+        // ======================================
 
-        } else if (op.azione === "DELETE") {
+        else if (op.azione === "UPDATE") {
+
+          if (movimentoDatabase) {
+
+            verificata = datiCoincidono(
+              op.data,
+              movimentoDatabase
+            );
+
+          } else if (
+            esisteDeleteSuccessivo(i, op.syncId)
+          ) {
+
+            // UPDATE confermato e seguito
+            // da DELETE confermato.
+            verificata = true;
+
+          }
+
+        }
+
+        // ======================================
+        // DELETE
+        // ======================================
+
+        else if (op.azione === "DELETE") {
 
           verificata = !movimentoDatabase;
 
