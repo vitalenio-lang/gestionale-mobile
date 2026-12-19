@@ -2982,6 +2982,14 @@
       const SCRITTURA_REALE_ABILITATA = false;
 
       // =========================================
+      // STATO DEL SALVATAGGIO
+      // =========================================
+
+      let statoSalvataggio = "NON_INVIATO";
+
+      let scritturaIniziata = false;
+
+      // =========================================
       // 1. BLOCCO SCRITTURA REALE
       // =========================================
 
@@ -2995,7 +3003,7 @@
       }
 
       // =========================================
-      // 2. PREPARAZIONE CON GESTIONE ERRORI
+      // 2. PREPARAZIONE
       // =========================================
 
       try {
@@ -3081,6 +3089,11 @@
           );
 
           console.log(
+            "STATO SALVATAGGIO:",
+            statoSalvataggio
+          );
+
+          console.log(
             "sync.json NON modificato."
           );
 
@@ -3089,6 +3102,8 @@
             simulazione: true,
 
             salvato: false,
+
+            stato: statoSalvataggio,
 
             operazioni:
               preparazione.syncPreparato.operazioni.length,
@@ -3100,8 +3115,17 @@
         }
 
         // =========================================
-        // 7. SCRITTURA NON IMPLEMENTATA
+        // 7. SCRITTURA REALE NON IMPLEMENTATA
         // =========================================
+
+        // Quando verrà implementata la scrittura:
+        //
+        // scritturaIniziata = true;
+        // statoSalvataggio = "ESITO_INCERTO";
+        //
+        // Dopo verifica positiva:
+        //
+        // statoSalvataggio = "VERIFICATO";
 
         throw new Error(
           "Scrittura reale non implementata."
@@ -3113,26 +3137,37 @@
         // 8. GESTIONE ERRORI
         // =========================================
 
+        if (!scritturaIniziata) {
+
+          statoSalvataggio = "NON_INVIATO";
+
+        } else {
+
+          statoSalvataggio = "ESITO_INCERTO";
+
+        }
+
         console.error(
-          "ERRORE PREPARAZIONE SYNC PROTETTA:",
+          "ERRORE SALVATAGGIO PROTETTO:",
           err
         );
 
         console.log(
-          "Salvataggio protetto interrotto."
+          "STATO SALVATAGGIO:",
+          statoSalvataggio
         );
 
         console.log(
-          "Nessuna scrittura eseguita da questa routine."
+          "RIPETIZIONE AUTOMATICA: false"
         );
 
-        // Propaga l'errore al chiamante
+        // Nessuna modifica alle operazioni locali
         throw err;
 
       }
 
     }
-
+    
     async function preparaSalvataggioSyncProtetto() {
 
       // =========================================
