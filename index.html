@@ -3193,6 +3193,124 @@
 
     }
 
+    function confrontaEsitoSyncIncerto(
+      fileIdOriginale,
+      fileIdAttuale,
+      contenutoPrevisto,
+      contenutoAttuale
+    ) {
+
+      // =========================================
+      // 1. VERIFICA IDENTIFICATIVI
+      // =========================================
+
+      if (
+        !fileIdOriginale ||
+        !fileIdAttuale ||
+        fileIdOriginale !== fileIdAttuale
+      ) {
+
+        return {
+          stato: "IDENTITA_NON_CORRISPONDENTE",
+          corrisponde: false,
+          verificaCompletata: false,
+          ripetizioneAutomatica: false
+        };
+
+      }
+
+      // =========================================
+      // 2. VALIDAZIONE CONTENUTI
+      // =========================================
+
+      if (
+        !contenutoPrevisto ||
+        !contenutoAttuale ||
+        typeof contenutoPrevisto !== "object" ||
+        typeof contenutoAttuale !== "object" ||
+        Array.isArray(contenutoPrevisto) ||
+        Array.isArray(contenutoAttuale) ||
+        !Array.isArray(contenutoPrevisto.operazioni) ||
+        !Array.isArray(contenutoAttuale.operazioni)
+      ) {
+
+        return {
+          stato: "CONTENUTO_NON_VALIDO",
+          corrisponde: false,
+          verificaCompletata: false,
+          ripetizioneAutomatica: false
+        };
+
+      }
+
+      // =========================================
+      // 3. CONFRONTO COMPLETO
+      // =========================================
+
+      const previstoCompleto =
+        JSON.stringify(contenutoPrevisto);
+
+      const attualeCompleto =
+        JSON.stringify(contenutoAttuale);
+
+      if (previstoCompleto === attualeCompleto) {
+
+        return {
+          stato: "CONTENUTO_CORRISPONDENTE",
+          corrisponde: true,
+          verificaCompletata: false,
+          ripetizioneAutomatica: false
+        };
+
+      }
+
+      // =========================================
+      // 4. CONFRONTO SENZA ULTIMAMODIFICA
+      // =========================================
+
+      const previstoSenzaData =
+        structuredClone(contenutoPrevisto);
+
+      const attualeSenzaData =
+        structuredClone(contenutoAttuale);
+
+      delete previstoSenzaData.ultimaModifica;
+      delete attualeSenzaData.ultimaModifica;
+
+      const ugualiSenzaData =
+        JSON.stringify(previstoSenzaData) ===
+        JSON.stringify(attualeSenzaData);
+
+      if (ugualiSenzaData) {
+
+        return {
+          stato: "SOLO_DATA_DIFFERENTE",
+          corrisponde: false,
+          operazioniCorrispondenti: true,
+          verificaCompletata: false,
+          ripetizioneAutomatica: false
+        };
+
+      }
+
+      // =========================================
+      // 5. CONTENUTO DIFFERENTE
+      // =========================================
+
+      return {
+        stato: "CONTENUTO_DIFFERENTE",
+        corrisponde: false,
+
+        operazioniCorrispondenti:
+          JSON.stringify(contenutoPrevisto.operazioni) ===
+          JSON.stringify(contenutoAttuale.operazioni),
+
+        verificaCompletata: false,
+        ripetizioneAutomatica: false
+      };
+
+    }
+
     function verificaComplessivaEsitoSync(
       fileIdOriginale,
       fileIdAttuale,
