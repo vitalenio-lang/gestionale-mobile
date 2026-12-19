@@ -3193,121 +3193,126 @@
 
     }
 
-    function confrontaEsitoSyncIncerto(
-      fileIdOriginale,
-      fileIdAttuale,
-      contenutoPrevisto,
-      contenutoAttuale
+    function verificaPresenzaOperazioniSync(
+      operazioniPreviste,
+      operazioniRemote
     ) {
 
       // =========================================
-      // 1. VERIFICA IDENTIFICATIVI
+      // 1. VALIDAZIONE PARAMETRI
       // =========================================
 
       if (
-        !fileIdOriginale ||
-        !fileIdAttuale ||
-        fileIdOriginale !== fileIdAttuale
+        !Array.isArray(operazioniPreviste) ||
+        !Array.isArray(operazioniRemote)
       ) {
 
-        return {
-          stato: "IDENTITA_NON_CORRISPONDENTE",
-          corrisponde: false,
-          verificaCompletata: false,
-          ripetizioneAutomatica: false
-        };
+        throw new Error(
+          "Gli elenchi delle operazioni devono essere array."
+        );
 
       }
 
       // =========================================
-      // 2. VALIDAZIONE CONTENUTI
+      // 2. CONTEGGIO IDENTIFICATIVI
       // =========================================
 
-      if (
-        !contenutoPrevisto ||
-        !contenutoAttuale ||
-        typeof contenutoPrevisto !== "object" ||
-        typeof contenutoAttuale !== "object" ||
-        Array.isArray(contenutoPrevisto) ||
-        Array.isArray(contenutoAttuale) ||
-        !Array.isArray(contenutoPrevisto.operazioni) ||
-        !Array.isArray(contenutoAttuale.operazioni)
-      ) {
+      const conteggi = new Map();
 
-        return {
-          stato: "CONTENUTO_NON_VALIDO",
-          corrisponde: false,
-          verificaCompletata: false,
-          ripetizioneAutomatica: false
-        };
+      for (const operazione of operazioniRemote) {
+
+        if (
+          !operazione ||
+          !operazione.OperazioneId
+        ) {
+
+          throw new Error(
+            "Operazione remota senza OperazioneId."
+          );
+
+        }
+
+        const id = operazione.OperazioneId;
+
+        conteggi.set(
+          id,
+          (conteggi.get(id) || 0) + 1
+        );
 
       }
 
       // =========================================
-      // 3. CONFRONTO COMPLETO
+      // 3. VERIFICA OPERAZIONI PREVISTE
       // =========================================
 
-      const previstoCompleto =
-        JSON.stringify(contenutoPrevisto);
+      const mancanti = [];
 
-      const attualeCompleto =
-        JSON.stringify(contenutoAttuale);
+      for (const operazione of operazioniPreviste) {
 
-      if (previstoCompleto === attualeCompleto) {
+        if (
+          !operazione ||
+          !operazione.OperazioneId
+        ) {
 
-        return {
-          stato: "CONTENUTO_CORRISPONDENTE",
-          corrisponde: true,
-          verificaCompletata: false,
-          ripetizioneAutomatica: false
-        };
+          throw new Error(
+            "Operazione prevista senza OperazioneId."
+          );
+
+        }
+
+        if (!conteggi.has(operazione.OperazioneId)) {
+
+          mancanti.push(
+            operazione.OperazioneId
+          );
+
+        }
 
       }
 
       // =========================================
-      // 4. CONFRONTO SENZA ULTIMAMODIFICA
+      // 4. VERIFICA DUPLICATI
       // =========================================
 
-      const previstoSenzaData =
-        structuredClone(contenutoPrevisto);
+      const duplicati = [];
 
-      const attualeSenzaData =
-        structuredClone(contenutoAttuale);
+      for (const [id, numero] of conteggi.entries()) {
 
-      delete previstoSenzaData.ultimaModifica;
-      delete attualeSenzaData.ultimaModifica;
-
-      const ugualiSenzaData =
-        JSON.stringify(previstoSenzaData) ===
-        JSON.stringify(attualeSenzaData);
-
-      if (ugualiSenzaData) {
-
-        return {
-          stato: "SOLO_DATA_DIFFERENTE",
-          corrisponde: false,
-          operazioniCorrispondenti: true,
-          verificaCompletata: false,
-          ripetizioneAutomatica: false
-        };
+        if (numero > 1) {
+          duplicati.push(id);
+        }
 
       }
 
       // =========================================
-      // 5. CONTENUTO DIFFERENTE
+      // 5. RISULTATO
       // =========================================
+
+      const tuttePresenti =
+        mancanti.length === 0;
+
+      const nessunDuplicato =
+        duplicati.length === 0;
 
       return {
-        stato: "CONTENUTO_DIFFERENTE",
-        corrisponde: false,
-        operazioniCorrispondenti:
-          JSON.stringify(contenutoPrevisto.operazioni) ===
-          JSON.stringify(contenutoAttuale.operazioni),
-        verificaCompletata: false,
+
+        tuttePresenti,
+
+        nessunDuplicato,
+
+        mancanti,
+
+        duplicati,
+
+        verificaCompletata:
+          tuttePresenti && nessunDuplicato,
+
         ripetizioneAutomatica: false
+
       };
 
     }
+
     async function verificaEsitoIncertoSuOneDrive(
       fileIdOriginale,
       contenutoPrevisto
