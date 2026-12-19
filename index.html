@@ -2890,7 +2890,14 @@
     async function preparaSalvataggioSyncProtetto() {
 
       // =========================================
-      // 1. INIZIALIZZAZIONE MICROSOFT
+      // 1. FOTOGRAFIA INIZIALE DATI LOCALI
+      // =========================================
+
+      const snapshotIniziale =
+        JSON.stringify(operazioniPendenti);
+
+      // =========================================
+      // 2. INIZIALIZZAZIONE MICROSOFT
       // =========================================
 
       await inizializzazioneMsal;
@@ -2927,7 +2934,7 @@
       };
 
       // =========================================
-      // 2. LETTURA METADATI SYNC.JSON
+      // 3. LETTURA METADATI SYNC.JSON
       // =========================================
 
       const rispostaInfo = await fetch(
@@ -2959,7 +2966,7 @@
         "/content";
 
       // =========================================
-      // 3. LETTURA OPERAZIONI REMOTE
+      // 4. LETTURA OPERAZIONI REMOTE
       // =========================================
 
       const rispostaSync = await fetch(
@@ -2989,7 +2996,7 @@
       }
 
       // =========================================
-      // 4. VERIFICA VERSIONE LETTA
+      // 5. VERIFICA VERSIONE REMOTA
       // =========================================
 
       const rispostaVerifica = await fetch(
@@ -3020,14 +3027,14 @@
       }
 
       // =========================================
-      // 5. LETTURA CONFERME
+      // 6. LETTURA CONFERME
       // =========================================
 
       const conferme =
         await caricaConfermeDaOneDrive(account);
 
       // =========================================
-      // 6. COPIA DATI LOCALI
+      // 7. COPIA DATI LOCALI
       // =========================================
 
       const operazioniLocali =
@@ -3037,7 +3044,7 @@
         structuredClone(movimentiDatabase);
 
       // =========================================
-      // 7. CONTROLLO DI SICUREZZA
+      // 8. CONTROLLO DI SICUREZZA
       // =========================================
 
       const controllo = verificaSicurezzaSync(
@@ -3048,11 +3055,12 @@
       );
 
       // =========================================
-      // 8. PREPARAZIONE JSON
+      // 9. PREPARAZIONE JSON
       // =========================================
 
       const syncPreparato = {
         ...syncJson,
+
         versione:
           syncJson.versione ??
           syncJson.Versione ??
@@ -3070,7 +3078,27 @@
       delete syncPreparato.UltimaModifica;
 
       // =========================================
-      // 9. RISULTATO DELLA PREPARAZIONE
+      // 10. VERIFICA FINALE DATI LOCALI
+      // =========================================
+
+      const snapshotFinale =
+        JSON.stringify(operazioniPendenti);
+
+      if (snapshotIniziale !== snapshotFinale) {
+
+        throw new Error(
+          "Operazioni locali modificate durante " +
+          "la preparazione. Ripetere il tentativo."
+        );
+
+      }
+
+      console.log(
+        "OPERAZIONI LOCALI INVARIATE: true"
+      );
+
+      // =========================================
+      // 11. RISULTATO
       // =========================================
 
       console.log(
