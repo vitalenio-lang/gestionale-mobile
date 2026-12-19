@@ -2231,6 +2231,80 @@
 
     }
 
+    function unisciOperazioniSync(
+      operazioniRemote,
+      operazioniLocali,
+      conferme
+    ) {
+
+      if (
+        !Array.isArray(operazioniRemote) ||
+        !Array.isArray(operazioniLocali) ||
+        !Array.isArray(conferme)
+      ) {
+        throw new Error(
+          "Elenchi sincronizzazione non validi."
+        );
+      }
+
+      const risultato = [];
+      const identificativi = new Set();
+
+      // Verifica una conferma COMPLETATA esatta.
+      function operazioneConfermata(op) {
+
+        return conferme.some(c =>
+          (c.Esito ?? c.esito) === "COMPLETATA" &&
+          (c.OperazioneId ?? c.operazioneId) === op.operazioneId &&
+          (c.SyncId ?? c.syncId) === op.syncId &&
+          (c.Azione ?? c.azione) === op.azione
+        );
+      }
+
+      function aggiungiOperazione(op) {
+
+        if (!op || !op.operazioneId || !op.syncId) {
+          throw new Error(
+            "Operazione priva di identificativi."
+          );
+        }
+
+        if (!["INSERT", "UPDATE", "DELETE"].includes(op.azione)) {
+          throw new Error(
+            "Azione non valida: " + op.azione
+          );
+        }
+
+        // Non aggiunge operazioni già confermate.
+        if (operazioneConfermata(op)) {
+          return;
+        }
+
+        // Evita duplicati dello stesso OperazioneId.
+        if (identificativi.has(op.operazioneId)) {
+          return;
+        }
+
+        identificativi.add(op.operazioneId);
+
+        risultato.push({
+          ...op
+        });
+      }
+
+      // Prima le operazioni già presenti su OneDrive.
+      for (const op of operazioniRemote) {
+        aggiungiOperazione(op);
+      }
+
+      // Poi le nuove operazioni locali.
+      for (const op of operazioniLocali) {
+        aggiungiOperazione(op);
+      }
+
+      return risultato;
+    }
+
     function calcolaPuliziaSync(operazioni, conferme) {
 
       if (!Array.isArray(operazioni) ||
