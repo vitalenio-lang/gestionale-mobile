@@ -3216,7 +3216,7 @@
       // =========================================
 
       const mappaRemote = new Map();
-      const conteggi = new Map();
+      const conteggiRemote = new Map();
 
       for (const operazione of operazioniRemote) {
 
@@ -3231,9 +3231,9 @@
 
         const id = operazione.OperazioneId;
 
-        conteggi.set(
+        conteggiRemote.set(
           id,
-          (conteggi.get(id) || 0) + 1
+          (conteggiRemote.get(id) || 0) + 1
         );
 
         if (!mappaRemote.has(id)) {
@@ -3243,11 +3243,10 @@
       }
 
       // =========================================
-      // 3. VERIFICA OPERAZIONI PREVISTE
+      // 3. INDICIZZAZIONE OPERAZIONI PREVISTE
       // =========================================
 
-      const mancanti = [];
-      const contenutoDifferente = [];
+      const conteggiPrevisti = new Map();
 
       for (const operazione of operazioniPreviste) {
 
@@ -3262,9 +3261,58 @@
 
         const id = operazione.OperazioneId;
 
+        conteggiPrevisti.set(
+          id,
+          (conteggiPrevisti.get(id) || 0) + 1
+        );
+
+      }
+
+      // =========================================
+      // 4. VERIFICA DUPLICATI PREVISTI
+      // =========================================
+
+      const duplicatiPrevisti = [];
+
+      for (const [id, numero] of conteggiPrevisti.entries()) {
+
+        if (numero > 1) {
+          duplicatiPrevisti.push(id);
+        }
+
+      }
+
+      // =========================================
+      // 5. VERIFICA DUPLICATI REMOTI
+      // =========================================
+
+      const duplicati = [];
+
+      for (const [id, numero] of conteggiRemote.entries()) {
+
+        if (numero > 1) {
+          duplicati.push(id);
+        }
+
+      }
+
+      // =========================================
+      // 6. VERIFICA OPERAZIONI PREVISTE
+      // =========================================
+
+      const mancanti = [];
+      const contenutoDifferente = [];
+
+      for (const operazione of operazioniPreviste) {
+
+        const id = operazione.OperazioneId;
+
         if (!mappaRemote.has(id)) {
 
-          mancanti.push(id);
+          if (!mancanti.includes(id)) {
+            mancanti.push(id);
+          }
+
           continue;
 
         }
@@ -3276,34 +3324,25 @@
           JSON.stringify(operazione) !==
           JSON.stringify(operazioneRemota)
         ) {
-          contenutoDifferente.push(id);
+
+          if (!contenutoDifferente.includes(id)) {
+            contenutoDifferente.push(id);
+          }
+
         }
 
       }
 
       // =========================================
-      // 4. VERIFICA DUPLICATI
-      // =========================================
-
-      const duplicati = [];
-
-      for (const [id, numero] of conteggi.entries()) {
-
-        if (numero > 1) {
-          duplicati.push(id);
-        }
-
-      }
-
-      // =========================================
-      // 5. RISULTATO
+      // 7. RISULTATO
       // =========================================
 
       const tuttePresenti =
         mancanti.length === 0;
 
       const nessunDuplicato =
-        duplicati.length === 0;
+        duplicati.length === 0 &&
+        duplicatiPrevisti.length === 0;
 
       const contenutiCorrispondenti =
         contenutoDifferente.length === 0;
@@ -3319,6 +3358,8 @@
         mancanti,
 
         duplicati,
+
+        duplicatiPrevisti,
 
         contenutoDifferente,
 
