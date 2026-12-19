@@ -1657,14 +1657,25 @@
     function ottimizzaOperazioniPendenti() { }
     function ricostruisciMovimenti() {
 
-      // Partiamo dai movimenti del database,
-      // creando copie per non modificare gli originali.
+      // Partiamo dai movimenti del database.
       movimenti = movimentiDatabase.map(m => ({ ...m }));
 
-      // Applichiamo gli UPDATE ancora pendenti.
+      // Identifica tutti i movimenti con DELETE pendente.
+      const eliminazioniPendenti = new Set(
+        operazioniPendenti
+          .filter(op => op.azione === "DELETE")
+          .map(op => op.syncId)
+      );
+
+      // Applica gli UPDATE pendenti.
       for (const op of operazioniPendenti) {
 
         if (op.azione !== "UPDATE" || !op.data) {
+          continue;
+        }
+
+        // Non aggiorna movimenti destinati all'eliminazione.
+        if (eliminazioniPendenti.has(op.syncId)) {
           continue;
         }
 
@@ -1682,30 +1693,35 @@
         }
       }
 
-      // Nascondiamo i movimenti con DELETE pendente.
-      const eliminazioniPendenti = new Set(
-        operazioniPendenti
-          .filter(op => op.azione === "DELETE")
-          .map(op => op.syncId)
-      );
-
+      // Nasconde i movimenti con DELETE pendente.
       movimenti = movimenti.filter(
         m => !eliminazioniPendenti.has(m.syncId)
       );
 
-      // Aggiungiamo i movimenti creati sulla PWA
-      // che non sono ancora presenti nel database.
+      // Identifica i movimenti già presenti.
       const syncIdsPresenti = new Set(
         movimenti.map(m => m.syncId).filter(Boolean)
       );
 
+      // Aggiunge gli INSERT locali non ancora nel database.
       for (const movimento of movimentiPendenti) {
 
-        if (!syncIdsPresenti.has(movimento.syncId)) {
-          movimenti.push({ ...movimento });
-          syncIdsPresenti.add(movimento.syncId);
+        if (!movimento.syncId) {
+          continue;
         }
 
+        // CORREZIONE:
+        // Non reinserisce un movimento con DELETE pendente.
+        if (eliminazioniPendenti.has(movimento.syncId)) {
+          continue;
+        }
+
+        if (!syncIdsPresenti.has(movimento.syncId)) {
+
+          movimenti.push({ ...movimento });
+          syncIdsPresenti.add(movimento.syncId);
+
+        }
       }
     }
 
