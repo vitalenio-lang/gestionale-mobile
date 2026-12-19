@@ -2995,120 +2995,141 @@
       }
 
       // =========================================
-      // 2. PREPARAZIONE PROTETTA
+      // 2. PREPARAZIONE CON GESTIONE ERRORI
       // =========================================
 
-      const preparazione =
-        await preparaSalvataggioSyncProtetto();
+      try {
 
-      // =========================================
-      // 3. VALIDAZIONE
-      // =========================================
+        const preparazione =
+          await preparaSalvataggioSyncProtetto();
 
-      if (
-        !preparazione ||
-        !preparazione.syncPreparato ||
-        !Array.isArray(
-          preparazione.syncPreparato.operazioni
-        )
-      ) {
+        // =========================================
+        // 3. VALIDAZIONE
+        // =========================================
 
-        throw new Error(
-          "Preparazione sincronizzazione non valida."
-        );
+        if (
+          !preparazione ||
+          !preparazione.syncPreparato ||
+          !Array.isArray(
+            preparazione.syncPreparato.operazioni
+          )
+        ) {
 
-      }
+          throw new Error(
+            "Preparazione sincronizzazione non valida."
+          );
 
-      // =========================================
-      // 4. VERIFICA IDENTIFICATIVI
-      // =========================================
+        }
 
-      if (
-        !preparazione.fileId ||
-        !preparazione.eTag
-      ) {
+        // =========================================
+        // 4. VERIFICA IDENTIFICATIVI
+        // =========================================
 
-        throw new Error(
-          "Identificativo file o eTag mancante."
-        );
+        if (
+          !preparazione.fileId ||
+          !preparazione.eTag
+        ) {
 
-      }
+          throw new Error(
+            "Identificativo file o eTag mancante."
+          );
 
-      // =========================================
-      // 5. RIEPILOGO
-      // =========================================
+        }
 
-      console.log(
-        "OPERAZIONI REMOTE:",
-        preparazione.remote
-      );
-
-      console.log(
-        "OPERAZIONI LOCALI:",
-        preparazione.locali
-      );
-
-      console.log(
-        "OPERAZIONI UNITE:",
-        preparazione.unite
-      );
-
-      console.log(
-        "OPERAZIONI RICONCILIATE:",
-        preparazione.riconciliate
-      );
-
-      console.log(
-        "OPERAZIONI DA CONSERVARE:",
-        preparazione.daConservare
-      );
-
-      console.log(
-        "ETAG DISPONIBILE:",
-        Boolean(preparazione.eTag)
-      );
-
-      // =========================================
-      // 6. SIMULAZIONE
-      // =========================================
-
-      if (simulazione) {
+        // =========================================
+        // 5. RIEPILOGO
+        // =========================================
 
         console.log(
-          "SIMULAZIONE PROTETTA COMPLETATA."
+          "OPERAZIONI REMOTE:",
+          preparazione.remote
         );
 
         console.log(
-          "sync.json NON modificato."
+          "OPERAZIONI LOCALI:",
+          preparazione.locali
         );
 
-        return {
+        console.log(
+          "OPERAZIONI UNITE:",
+          preparazione.unite
+        );
 
-          simulazione: true,
+        console.log(
+          "OPERAZIONI RICONCILIATE:",
+          preparazione.riconciliate
+        );
 
-          salvato: false,
+        console.log(
+          "OPERAZIONI DA CONSERVARE:",
+          preparazione.daConservare
+        );
 
-          operazioni:
-            preparazione.syncPreparato.operazioni.length,
+        console.log(
+          "ETAG DISPONIBILE:",
+          Boolean(preparazione.eTag)
+        );
 
-          eTagDisponibile: true
+        // =========================================
+        // 6. SIMULAZIONE
+        // =========================================
 
-        };
+        if (simulazione) {
+
+          console.log(
+            "SIMULAZIONE PROTETTA COMPLETATA."
+          );
+
+          console.log(
+            "sync.json NON modificato."
+          );
+
+          return {
+
+            simulazione: true,
+
+            salvato: false,
+
+            operazioni:
+              preparazione.syncPreparato.operazioni.length,
+
+            eTagDisponibile: true
+
+          };
+
+        }
+
+        // =========================================
+        // 7. SCRITTURA NON IMPLEMENTATA
+        // =========================================
+
+        throw new Error(
+          "Scrittura reale non implementata."
+        );
+
+      } catch (err) {
+
+        // =========================================
+        // 8. GESTIONE ERRORI
+        // =========================================
+
+        console.error(
+          "ERRORE PREPARAZIONE SYNC PROTETTA:",
+          err
+        );
+
+        console.log(
+          "Salvataggio protetto interrotto."
+        );
+
+        console.log(
+          "Nessuna scrittura eseguita da questa routine."
+        );
+
+        // Propaga l'errore al chiamante
+        throw err;
 
       }
-
-      // =========================================
-      // 7. SCRITTURA NON IMPLEMENTATA
-      // =========================================
-
-      // Non abilitare questa sezione.
-      // La scrittura effettiva richiede ancora
-      // verifiche sulla concorrenza e sulla
-      // conservazione delle operazioni.
-
-      throw new Error(
-        "Scrittura reale non implementata."
-      );
 
     }
 
