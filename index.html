@@ -2986,8 +2986,8 @@
       // =========================================
 
       let statoSalvataggio = "NON_INVIATO";
-
       let scritturaIniziata = false;
+      let verificaCompletata = false;
 
       // =========================================
       // 1. BLOCCO SCRITTURA REALE
@@ -3100,7 +3100,6 @@
           return {
 
             simulazione: true,
-
             salvato: false,
 
             stato: statoSalvataggio,
@@ -3108,7 +3107,9 @@
             operazioni:
               preparazione.syncPreparato.operazioni.length,
 
-            eTagDisponibile: true
+            eTagDisponibile: true,
+
+            verificaCompletata: false
 
           };
 
@@ -3118,14 +3119,22 @@
         // 7. SCRITTURA REALE NON IMPLEMENTATA
         // =========================================
 
-        // Quando verrà implementata la scrittura:
+        // FUTURA IMPLEMENTAZIONE:
+        //
+        // Prima di inviare il PUT:
         //
         // scritturaIniziata = true;
         // statoSalvataggio = "ESITO_INCERTO";
         //
-        // Dopo verifica positiva:
+        // Dopo conferma e rilettura positiva:
         //
+        // verificaCompletata = true;
         // statoSalvataggio = "VERIFICATO";
+        //
+        // In caso di errore dopo l'avvio:
+        //
+        // statoSalvataggio = "ESITO_INCERTO";
+        // Nessuna ripetizione automatica.
 
         throw new Error(
           "Scrittura reale non implementata."
@@ -3134,16 +3143,20 @@
       } catch (err) {
 
         // =========================================
-        // 8. GESTIONE ERRORI
+        // 8. CLASSIFICAZIONE ERRORE
         // =========================================
 
         if (!scritturaIniziata) {
 
           statoSalvataggio = "NON_INVIATO";
 
-        } else {
+        } else if (!verificaCompletata) {
 
           statoSalvataggio = "ESITO_INCERTO";
+
+        } else {
+
+          statoSalvataggio = "VERIFICATO";
 
         }
 
@@ -3161,13 +3174,25 @@
           "RIPETIZIONE AUTOMATICA: false"
         );
 
+        if (statoSalvataggio === "ESITO_INCERTO") {
+
+          console.warn(
+            "ATTENZIONE: esito della scrittura incerto."
+          );
+
+          console.warn(
+            "Verificare lo stato remoto prima di riprovare."
+          );
+
+        }
+
         // Nessuna modifica alle operazioni locali
         throw err;
 
       }
 
     }
-    
+
     async function preparaSalvataggioSyncProtetto() {
 
       // =========================================
