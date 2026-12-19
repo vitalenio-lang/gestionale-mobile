@@ -3340,6 +3340,41 @@
     }
 
     // =========================================
+    // CONTROLLO UPDATE SUCCESSIVI A DELETE
+    // =========================================
+
+    function verificaUpdateDopoDelete(operazioni) {
+
+      const syncIdCancellati = new Set();
+      const anomalie = [];
+
+      for (const op of operazioni) {
+
+        if (op.Azione === "DELETE") {
+
+          syncIdCancellati.add(op.SyncId);
+
+        } else if (
+          op.Azione === "UPDATE" &&
+          syncIdCancellati.has(op.SyncId)
+        ) {
+
+          anomalie.push({
+            OperazioneId: op.OperazioneId,
+            SyncId: op.SyncId,
+            Azione: op.Azione
+          });
+
+        }
+      }
+
+      return {
+        nessunUpdateDopoDelete: anomalie.length === 0,
+        anomalie: anomalie
+      };
+    }
+
+    // =========================================
     // CONTROLLO INSERT DUPLICATI PER SYNCID
     // =========================================
 
