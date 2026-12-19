@@ -3444,15 +3444,34 @@
         controlloInsertAttuali.nessunInsertDuplicato;
 
       // =========================================
-      // 5. CONTROLLO COMPLESSIVO OPERAZIONI
+      // 5. CONTROLLO UPDATE DOPO DELETE
+      // =========================================
+
+      const controlloUpdatePrevisti =
+        verificaUpdateDopoDelete(
+          contenutoPrevisto.operazioni
+        );
+
+      const controlloUpdateAttuali =
+        verificaUpdateDopoDelete(
+          contenutoAttuale.operazioni
+        );
+
+      const nessunUpdateDopoDelete =
+        controlloUpdatePrevisti.nessunUpdateDopoDelete &&
+        controlloUpdateAttuali.nessunUpdateDopoDelete;
+
+      // =========================================
+      // 6. CONTROLLO COMPLESSIVO OPERAZIONI
       // =========================================
 
       const controlloComplessivoSuperato =
         controlloOperazioni.controlloPresenzaSuperato &&
-        nessunInsertDuplicato;
+        nessunInsertDuplicato &&
+        nessunUpdateDopoDelete;
 
       // =========================================
-      // 6. RISULTATO COMPLESSIVO
+      // 7. RISULTATO COMPLESSIVO
       // =========================================
 
       return {
@@ -3478,6 +3497,19 @@
 
           duplicatiAttuali:
             controlloInsertAttuali.syncIdDuplicati
+
+        },
+
+        controlloUpdateDopoDelete: {
+
+          nessunUpdateDopoDelete:
+            nessunUpdateDopoDelete,
+
+          anomaliePreviste:
+            controlloUpdatePrevisti.anomalie,
+
+          anomalieAttuali:
+            controlloUpdateAttuali.anomalie
 
         },
 
