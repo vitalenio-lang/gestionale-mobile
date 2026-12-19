@@ -2778,6 +2778,105 @@
       return conferme;
     }
 
+    function calcolaOperazioniRiconciliate(
+      operazioni,
+      conferme,
+      database
+    ) {
+
+      if (
+        !Array.isArray(operazioni) ||
+        !Array.isArray(conferme) ||
+        !Array.isArray(database)
+      ) {
+        throw new Error(
+          "Dati riconciliazione non validi."
+        );
+      }
+
+      const riconciliate = [];
+      const nonRiconciliate = [];
+
+      // Confronta i dati di un UPDATE.
+      function datiCoincidono(pendente, movimentoDatabase) {
+
+        if (!pendente || !movimentoDatabase) {
+          return false;
+        }
+
+        const campi = [
+          "tipo",
+          "categoria",
+          "importo",
+          "dataMovimento",
+          "dataCompetenza",
+          "ente",
+          "TipoPagamento",
+          "esito",
+          "note"
+        ];
+
+        return campi.every(campo => {
+
+          if (campo === "importo") {
+            return Number(pendente[campo]) ===
+              Number(movimentoDatabase[campo]);
+          }
+
+          return (pendente[campo] ?? "") ===
+            (movimentoDatabase[campo] ?? "");
+
+        });
+      }
+
+      for (const op of operazioni) {
+
+        const conferma = conferme.find(c =>
+          (c.OperazioneId ?? c.operazioneId) === op.operazioneId &&
+          (c.SyncId ?? c.syncId) === op.syncId &&
+          (c.Azione ?? c.azione) === op.azione &&
+          (c.Esito ?? c.esito) === "COMPLETATA"
+        );
+
+        if (!conferma) {
+          nonRiconciliate.push(op);
+          continue;
+        }
+
+        const movimentoDatabase = database.find(
+          m => m.syncId === op.syncId && m.dbId != null
+        );
+
+        let verificata = false;
+
+        if (op.azione === "INSERT") {
+
+          verificata = Boolean(movimentoDatabase);
+
+        } else if (op.azione === "UPDATE") {
+
+          verificata =
+            datiCoincidono(op.data, movimentoDatabase);
+
+        } else if (op.azione === "DELETE") {
+
+          verificata = !movimentoDatabase;
+
+        }
+
+        if (verificata) {
+          riconciliate.push(op);
+        } else {
+          nonRiconciliate.push(op);
+        }
+      }
+
+      return {
+        riconciliate,
+        nonRiconciliate
+      };
+    }
+
     function riconciliaOperazioniConfermate(conferme) {
 
       if (!Array.isArray(conferme)) {
