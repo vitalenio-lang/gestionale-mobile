@@ -800,6 +800,8 @@
     let movimentiPendenti = [];
     let operazioniPendenti = [];
     let movimenti = [];
+    // Protegge i dati locali se il caricamento fallisce.
+    let caricamentoOperazioniValido = true;
 
     const movimentiPendentiSalvati =
       localStorage.getItem("movimentiPendenti");
@@ -812,7 +814,44 @@
       localStorage.getItem("operazioniPendenti");
 
     if (operazioniPendentiSalvate) {
-      operazioniPendenti = JSON.parse(operazioniPendentiSalvate);
+
+      try {
+
+        const operazioniCaricate =
+          JSON.parse(operazioniPendentiSalvate);
+
+        // Verifica i dati prima di utilizzarli.
+        validaOperazioniPendenti(operazioniCaricate);
+
+        // Utilizza soltanto dati validati.
+        operazioniPendenti = operazioniCaricate;
+
+        console.log(
+          "Operazioni pendenti locali caricate:",
+          operazioniPendenti.length
+        );
+
+      } catch (err) {
+
+        // Impedisce successivi salvataggi locali
+        // finché il problema non viene risolto.
+        caricamentoOperazioniValido = false;
+
+        console.error(
+          "Errore caricamento operazioni pendenti:",
+          err
+        );
+
+        console.warn(
+          "SALVATAGGIO LOCALE BLOCCATO: dati pendenti non validi."
+        );
+
+        // Non cancelliamo il localStorage.
+        // Non utilizziamo operazioni non valide.
+        operazioniPendenti = [];
+
+      }
+
     }
 
     let movimentoInModifica = null;
@@ -1388,16 +1427,99 @@
           ente.appendChild(opzione);
         });
     }
+
+    function validaOperazioniPendenti(operazioni) {
+
+      if (!Array.isArray(operazioni)) {
+        throw new Error(
+          "Le operazioni pendenti non sono un array valido."
+        );
+      }
+
+      const identificativi = new Map();
+
+      for (const op of operazioni) {
+
+        if (
+          !op ||
+          typeof op !== "object" ||
+          !op.operazioneId ||
+          !op.syncId ||
+          !["INSERT", "UPDATE", "DELETE"].includes(op.azione)
+        ) {
+          throw new Error(
+            "Operazione pendente non valida."
+          );
+        }
+
+        const precedente =
+          identificativi.get(op.operazioneId);
+
+        if (precedente) {
+
+          if (
+            precedente.syncId !== op.syncId ||
+            precedente.azione !== op.azione
+          ) {
+            throw new Error(
+              "OperazioneId duplicato con dati differenti: " +
+              op.operazioneId
+            );
+          }
+
+          throw new Error(
+            "OperazioneId duplicato: " +
+            op.operazioneId
+          );
+        }
+
+        identificativi.set(
+          op.operazioneId,
+          op
+        );
+      }
+
+      return {
+        valido: true,
+        totale: operazioni.length
+      };
+    }
+
     function salvaDatiLocali() {
+
+      // =========================================
+      // PROTEZIONE DATI LOCALI
+      // =========================================
+
+      if (!caricamentoOperazioniValido) {
+
+        console.error(
+          "SALVATAGGIO BLOCCATO: " +
+          "le operazioni pendenti non sono state caricate correttamente."
+        );
+
+        return false;
+      }
+
+      // =========================================
+      // SALVATAGGIO MOVIMENTI PENDENTI
+      // =========================================
+
       localStorage.setItem(
         "movimentiPendenti",
-        JSON.stringify(movimentiPendenti),
+        JSON.stringify(movimentiPendenti)
       );
+
+      // =========================================
+      // SALVATAGGIO OPERAZIONI PENDENTI
+      // =========================================
 
       localStorage.setItem(
         "operazioniPendenti",
-        JSON.stringify(operazioniPendenti),
+        JSON.stringify(operazioniPendenti)
       );
+
+      return true;
     }
 
     function statoOperazione(op) {
