@@ -2073,10 +2073,25 @@
       // 5. CALCOLO OPERAZIONI
       // =========================================
 
-      const risultato = calcolaPuliziaSync(
-        operazioni,
-        conferme
-      );
+      // Legge i movimenti esportati dal desktop.
+      const database =
+        await caricaMovimentiDaOneDrive(account);
+
+      // Verifica conferme e risultati nel database.
+      const riconciliazione =
+        calcolaOperazioniRiconciliate(
+          operazioni,
+          conferme,
+          database
+        );
+
+      // Mantiene la struttura utilizzata
+      // dal resto della funzione.
+      const risultato = {
+        daRimuovere: riconciliazione.riconciliate,
+        daConservare: riconciliazione.nonRiconciliate
+      };
+
 
       console.log(
         "OPERAZIONI TOTALI:",
