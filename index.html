@@ -376,9 +376,10 @@
         <button onclick="salvaSyncProtettoSuOneDrive(true).catch(err => console.error('DEBUG SYNC:', err))">
           Debug Sync
         </button>
-        <button onclick="pulisciSyncConfermatoDaOneDrive(true).catch(err => console.error('DEBUG PULIZIA:', err))">
+        <button onclick="avviaPuliziaProtetta(true).catch(err => console.error('DEBUG PULIZIA:', err))">
           Debug Pulizia
         </button>
+
         <button onclick="resetSync()">Reset Sync</button>
         <button onclick="testOneDrive()">Test OneDrive</button>
         <button id="btnTutti" class="tag active" onclick="cambiaFiltro('Tutti')">
@@ -1961,6 +1962,39 @@
         "€ " + saldoBuddy.toFixed(2);
     }
 
+    // =========================================
+    // PROTEZIONE ESECUZIONI CONTEMPORANEE
+    // =========================================
+
+    let puliziaInCorso = false;
+
+    async function avviaPuliziaProtetta(simulazione = true) {
+
+      if (puliziaInCorso) {
+        console.warn(
+          "Pulizia già in corso. Nuova richiesta ignorata."
+        );
+
+        return {
+          avviata: false,
+          motivo: "PULIZIA_IN_CORSO"
+        };
+      }
+
+      puliziaInCorso = true;
+
+      try {
+
+        return await pulisciSyncConfermatoDaOneDrive(
+          simulazione
+        );
+
+      } finally {
+
+        puliziaInCorso = false;
+
+      }
+    }
 
     async function pulisciSyncConfermatoDaOneDrive(
       simulazione = true
