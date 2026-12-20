@@ -2231,12 +2231,50 @@
         );
       }
 
+      // =========================================
+      // 11. VERIFICA DEL CONTENUTO REMOTO
+      // =========================================
+
+      // Dopo il PUT rilegge sync.json e confronta
+      // il contenuto remoto con quello previsto.
+
+      const verifica =
+        await verificaEsitoIncertoSuOneDrive(
+          info.id,
+          syncAggiornato
+        );
+
+      // =========================================
+      // 12. CONTROLLO DEL RISULTATO
+      // =========================================
+
+      if (
+        verifica.stato !== "CONTENUTO_CORRISPONDENTE" ||
+        verifica.contenutoCorrispondente !== true ||
+        verifica.controlloOperazioniSuperato !== true ||
+        verifica.verificaCompletata !== true
+      ) {
+
+        throw new Error(
+          "ESITO_INCERTO: la pulizia remota non è " +
+          "stata verificata. Non ripetere " +
+          "automaticamente l'operazione."
+        );
+
+      }
+
+      // =========================================
+      // 13. PULIZIA VERIFICATA
+      // =========================================
+
       console.log(
-        "PULIZIA REMOTA COMPLETATA."
+        "PULIZIA REMOTA VERIFICATA."
       );
 
       return {
         salvato: true,
+        verificato: true,
+        stato: "VERIFICATO",
         rimossi: risultato.daRimuovere.length,
         conservati: risultato.daConservare.length
       };
