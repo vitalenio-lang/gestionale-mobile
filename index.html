@@ -1963,6 +1963,12 @@
     }
 
     // =========================================
+    // BLOCCO CONDIVISO OPERAZIONI ONEDRIVE
+    // =========================================
+
+    let operazioneOneDriveInCorso = false;
+
+    // =========================================
     // PROTEZIONE ESECUZIONI CONTEMPORANEE
     // =========================================
 
@@ -1970,18 +1976,23 @@
 
     async function avviaPuliziaProtetta(simulazione = true) {
 
-      if (puliziaInCorso) {
+      // Impedisce due pulizie contemporanee
+      // e la sovrapposizione con un salvataggio.
+
+      if (puliziaInCorso || operazioneOneDriveInCorso) {
+
         console.warn(
-          "Pulizia già in corso. Nuova richiesta ignorata."
+          "Operazione OneDrive già in corso. Pulizia ignorata."
         );
 
         return {
           avviata: false,
-          motivo: "PULIZIA_IN_CORSO"
+          motivo: "OPERAZIONE_ONEDRIVE_IN_CORSO"
         };
       }
 
       puliziaInCorso = true;
+      operazioneOneDriveInCorso = true;
 
       try {
 
@@ -1992,6 +2003,7 @@
       } finally {
 
         puliziaInCorso = false;
+        operazioneOneDriveInCorso = false;
 
       }
     }
@@ -3063,19 +3075,23 @@
 
     async function avviaSalvataggioProtetto(simulazione = true) {
 
-      if (salvataggioInCorso) {
+      // Impedisce due salvataggi contemporanei
+      // e la sovrapposizione con una pulizia.
+
+      if (salvataggioInCorso || operazioneOneDriveInCorso) {
 
         console.warn(
-          "Salvataggio già in corso. Nuova richiesta ignorata."
+          "Operazione OneDrive già in corso. Salvataggio ignorato."
         );
 
         return {
           avviato: false,
-          motivo: "SALVATAGGIO_IN_CORSO"
+          motivo: "OPERAZIONE_ONEDRIVE_IN_CORSO"
         };
       }
 
       salvataggioInCorso = true;
+      operazioneOneDriveInCorso = true;
 
       try {
 
@@ -3086,6 +3102,7 @@
       } finally {
 
         salvataggioInCorso = false;
+        operazioneOneDriveInCorso = false;
 
       }
     }
