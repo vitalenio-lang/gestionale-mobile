@@ -4918,6 +4918,11 @@
         throw new Error("Elenco conferme non valido.");
       }
 
+      // Identifica un'operazione tramite tre campi.
+      function chiaveOperazione(opId, syncId, azione) {
+        return JSON.stringify([opId, syncId, azione]);
+      }
+
       const operazioniConfermate = new Set();
       const syncIdsInsertConfermati = new Set();
 
@@ -5007,7 +5012,9 @@
             continue;
           }
 
-          operazioniConfermate.add(operazioneId);
+          operazioniConfermate.add(
+            chiaveOperazione(operazioneId, syncId, azione)
+          );
           syncIdsInsertConfermati.add(syncId);
 
           insertRiconciliati++;
@@ -5030,7 +5037,9 @@
             continue;
           }
 
-          operazioniConfermate.add(operazioneId);
+          operazioniConfermate.add(
+            chiaveOperazione(operazioneId, syncId, azione)
+          );
 
           updateRiconciliati++;
         }
@@ -5056,7 +5065,9 @@
 
           // La conferma corrisponde esattamente
           // e il movimento non è più nel database.
-          operazioniConfermate.add(operazioneId);
+          operazioperazioniConfermate.add(
+            chiaveOperazione(operazioneId, syncId, azione)
+          ); oniConfermate.add(operazioneId);
 
           deleteRiconciliati++;
         }
@@ -5075,9 +5086,16 @@
         };
       }
 
-      // Rimuove soltanto le operazioni confermate.
+      // Rimuove soltanto le operazioni confermate
+      // confrontando OperazioneId, SyncId e Azione.
       operazioniPendenti = operazioniPendenti.filter(
-        op => !operazioniConfermate.has(op.operazioneId)
+        op => !operazioniConfermate.has(
+          chiaveOperazione(
+            op.operazioneId,
+            op.syncId,
+            op.azione
+          )
+        )
       );
 
       // Rimuove le copie locali degli INSERT confermati.
