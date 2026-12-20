@@ -373,7 +373,7 @@
           "></div>
 
       <div class="filtri">
-        <button onclick="salvaSyncProtettoSuOneDrive(true).catch(err => console.error('DEBUG SYNC:', err))">
+        <button onclick="avviaSalvataggioProtetto(true).catch(err => console.error('DEBUG SYNC:', err))">
           Debug Sync
         </button>
         <button onclick="avviaPuliziaProtetta(true).catch(err => console.error('DEBUG PULIZIA:', err))">
@@ -3053,6 +3053,41 @@
         file: info.name
       };
 
+    }
+
+    // =========================================
+    // PROTEZIONE SALVATAGGI CONTEMPORANEI
+    // =========================================
+
+    let salvataggioInCorso = false;
+
+    async function avviaSalvataggioProtetto(simulazione = true) {
+
+      if (salvataggioInCorso) {
+
+        console.warn(
+          "Salvataggio già in corso. Nuova richiesta ignorata."
+        );
+
+        return {
+          avviato: false,
+          motivo: "SALVATAGGIO_IN_CORSO"
+        };
+      }
+
+      salvataggioInCorso = true;
+
+      try {
+
+        return await salvaSyncProtettoSuOneDrive(
+          simulazione
+        );
+
+      } finally {
+
+        salvataggioInCorso = false;
+
+      }
     }
 
     async function salvaSyncProtettoSuOneDrive(
