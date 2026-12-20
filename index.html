@@ -992,6 +992,19 @@
     document
       .getElementById("btnSalva")
       .addEventListener("click", function () {
+
+        // Blocca INSERT e UPDATE se i dati locali
+        // non sono stati caricati correttamente.
+        if (!caricamentoOperazioniValido) {
+
+          alert(
+            "Impossibile salvare il movimento: " +
+            "i dati locali non sono stati caricati correttamente."
+          );
+
+          return;
+        }
+
         const movimento = {
           tipo: document.getElementById("tipoMovimento").value,
 
@@ -1316,6 +1329,17 @@
     document
       .getElementById("btnElimina")
       .addEventListener("click", function () {
+        // Blocca DELETE se i dati locali
+        // non sono stati caricati correttamente.
+        if (!caricamentoOperazioniValido) {
+
+          alert(
+            "Impossibile eliminare il movimento: " +
+            "i dati locali non sono stati caricati correttamente."
+          );
+
+          return;
+        }
         if (movimentoInModifica === null) return;
 
         if (!confirm("Eliminare il movimento?")) return;
@@ -1543,6 +1567,15 @@
     }
 
     function registraOperazione(syncId, azione, movimento = null) {
+
+      // Blocca la registrazione se i dati locali
+      // non sono stati caricati correttamente.
+      if (!caricamentoOperazioniValido) {
+        throw new Error(
+          "Registrazione bloccata: " +
+          "operazioni pendenti locali non valide."
+        );
+      }
 
       if (!syncId) {
         console.error("Operazione senza SyncId:", azione);
