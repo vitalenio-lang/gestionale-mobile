@@ -373,7 +373,9 @@
           "></div>
 
       <div class="filtri">
-        <button onclick="mostraOperazioniPendenti()">Debug Sync</button>
+        <button onclick="salvaSyncProtettoSuOneDrive(true).catch(err => console.error('DEBUG SYNC:', err))">
+          Debug Sync
+        </button>
         <button onclick="resetSync()">Reset Sync</button>
         <button onclick="testOneDrive()">Test OneDrive</button>
         <button id="btnTutti" class="tag active" onclick="cambiaFiltro('Tutti')">
@@ -1180,6 +1182,7 @@
         return;
       }
     }
+
     function formattaData(data) {
       const d = new Date(data);
 
@@ -1954,16 +1957,7 @@
       document.getElementById("saldoBuddy").innerText =
         "€ " + saldoBuddy.toFixed(2);
     }
-    /* function mostraOperazioniPendenti() {
-      const syncJson = {
-        versione: 1,
 
-        ultimaModifica: new Date().toISOString(),
-
-        operazioni: operazioniPendenti,
-      };
-      alert(JSON.stringify(syncJson, null, 2));
-    } */
 
     async function pulisciSyncConfermatoDaOneDrive(
       simulazione = true
@@ -2981,10 +2975,6 @@
 
       const SCRITTURA_REALE_ABILITATA = false;
 
-      // =========================================
-      // STATO DEL SALVATAGGIO
-      // =========================================
-
       let statoSalvataggio = "NON_INVIATO";
       let scritturaIniziata = false;
       let verificaCompletata = false;
@@ -2994,92 +2984,34 @@
       // =========================================
 
       if (!simulazione && !SCRITTURA_REALE_ABILITATA) {
-
         throw new Error(
-          "Salvataggio reale non ancora abilitato. " +
-          "Utilizzare esclusivamente la simulazione."
+          "Scrittura reale disabilitata. Utilizzare la simulazione."
         );
-
       }
 
-      // =========================================
-      // 2. PREPARAZIONE
-      // =========================================
-
       try {
+
+        // =========================================
+        // 2. PREPARAZIONE PROTETTA
+        // =========================================
 
         const preparazione =
           await preparaSalvataggioSyncProtetto();
 
-        // =========================================
-        // 3. VALIDAZIONE
-        // =========================================
-
         if (
           !preparazione ||
-          !preparazione.syncPreparato ||
-          !Array.isArray(
-            preparazione.syncPreparato.operazioni
-          )
-        ) {
-
-          throw new Error(
-            "Preparazione sincronizzazione non valida."
-          );
-
-        }
-
-        // =========================================
-        // 4. VERIFICA IDENTIFICATIVI
-        // =========================================
-
-        if (
           !preparazione.fileId ||
-          !preparazione.eTag
+          !preparazione.eTag ||
+          !preparazione.syncPreparato ||
+          !Array.isArray(preparazione.syncPreparato.operazioni)
         ) {
-
           throw new Error(
-            "Identificativo file o eTag mancante."
+            "Preparazione del salvataggio non valida."
           );
-
         }
 
         // =========================================
-        // 5. RIEPILOGO
-        // =========================================
-
-        console.log(
-          "OPERAZIONI REMOTE:",
-          preparazione.remote
-        );
-
-        console.log(
-          "OPERAZIONI LOCALI:",
-          preparazione.locali
-        );
-
-        console.log(
-          "OPERAZIONI UNITE:",
-          preparazione.unite
-        );
-
-        console.log(
-          "OPERAZIONI RICONCILIATE:",
-          preparazione.riconciliate
-        );
-
-        console.log(
-          "OPERAZIONI DA CONSERVARE:",
-          preparazione.daConservare
-        );
-
-        console.log(
-          "ETAG DISPONIBILE:",
-          Boolean(preparazione.eTag)
-        );
-
-        // =========================================
-        // 6. SIMULAZIONE
+        // 3. SIMULAZIONE
         // =========================================
 
         if (simulazione) {
@@ -3089,75 +3021,183 @@
           );
 
           console.log(
+            "OPERAZIONI DA CONSERVARE:",
+            preparazione.daConservare
+          );
+
+          console.log(
             "STATO SALVATAGGIO:",
             statoSalvataggio
           );
 
-          console.log(
-            "sync.json NON modificato."
-          );
-
           return {
-
             simulazione: true,
             salvato: false,
-
             stato: statoSalvataggio,
-
             operazioni:
               preparazione.syncPreparato.operazioni.length,
-
-            eTagDisponibile: true,
-
             verificaCompletata: false
-
           };
-
         }
 
         // =========================================
-        // 7. SCRITTURA REALE NON IMPLEMENTATA
+        // 4. AUTENTICAZIONE
         // =========================================
 
-        // FUTURA IMPLEMENTAZIONE:
-        //
-        // Prima di inviare il PUT:
-        //
-        // scritturaIniziata = true;
-        // statoSalvataggio = "ESITO_INCERTO";
-        //
-        // Dopo conferma e rilettura positiva:
-        //
-        // verificaCompletata = true;
-        // statoSalvataggio = "VERIFICATO";
-        //
-        // In caso di errore dopo l'avvio:
-        //
-        // statoSalvataggio = "ESITO_INCERTO";
-        // Nessuna ripetizione automatica.
+        await inizializzazioneMsal;
 
-        throw new Error(
-          "Scrittura reale non implementata."
+        const accounts = msalInstance.getAllAccounts();
+
+        if (accounts.length !== 1) {
+          throw new Error(
+            "Account Microsoft non valido."
+          );
+        }
+
+        const tokenResponse =
+          await msalInstance.acquireTokenSilent({
+            account: accounts[0],
+            scopes: [
+              "User.Read",
+              "Files.ReadWrite"
+            ]
+          });
+
+        const token = tokenResponse.accessToken;
+
+        const base =
+          "https://graph.microsoft.com/v1.0";
+
+        const percorsoContenuto =
+          base +
+          "/me/drive/items/" +
+          encodeURIComponent(preparazione.fileId) +
+          "/content";
+
+        // =========================================
+        // 5. CONTROLLO VERSIONE PRIMA DEL PUT
+        // =========================================
+
+        const rispostaInfo = await fetch(
+          base +
+          "/me/drive/items/" +
+          encodeURIComponent(preparazione.fileId),
+          {
+            headers: {
+              Authorization: "Bearer " + token
+            },
+            cache: "no-store"
+          }
         );
+
+        if (!rispostaInfo.ok) {
+          throw new Error(
+            "Impossibile verificare il file remoto."
+          );
+        }
+
+        const info = await rispostaInfo.json();
+
+        if (
+          info.id !== preparazione.fileId ||
+          info.eTag !== preparazione.eTag
+        ) {
+          throw new Error(
+            "sync.json modificato. Salvataggio annullato."
+          );
+        }
+
+        // =========================================
+        // 6. SCRITTURA PROTETTA
+        // =========================================
+
+        // ATTENZIONE:
+        // Il controllo If-Match non costituisce
+        // una garanzia documentata di atomicità
+        // per questo endpoint su OneDrive personale.
+        //
+        // La scrittura rimane disabilitata.
+
+        scritturaIniziata = true;
+        statoSalvataggio = "ESITO_INCERTO";
+
+        const rispostaSalvataggio = await fetch(
+          percorsoContenuto,
+          {
+            method: "PUT",
+            headers: {
+              Authorization: "Bearer " + token,
+              "Content-Type": "text/plain",
+              "If-Match": preparazione.eTag
+            },
+            body: JSON.stringify(
+              preparazione.syncPreparato,
+              null,
+              2
+            )
+          }
+        );
+
+        if (!rispostaSalvataggio.ok) {
+          throw new Error(
+            "Salvataggio non verificato. HTTP: " +
+            rispostaSalvataggio.status
+          );
+        }
+
+        // =========================================
+        // 7. VERIFICA DEL CONTENUTO REMOTO
+        // =========================================
+
+        const verifica =
+          await verificaEsitoIncertoSuOneDrive(
+            preparazione.fileId,
+            preparazione.syncPreparato
+          );
+
+        if (
+          verifica.stato !== "CONTENUTO_CORRISPONDENTE" ||
+          verifica.contenutoCorrispondente !== true ||
+          verifica.controlloOperazioniSuperato !== true ||
+          verifica.verificaCompletata !== true
+        ) {
+          throw new Error(
+            "Il contenuto remoto non è stato verificato."
+          );
+        }
+
+        // =========================================
+        // 8. SALVATAGGIO VERIFICATO
+        // =========================================
+
+        verificaCompletata = true;
+        statoSalvataggio = "VERIFICATO";
+
+        console.log(
+          "SALVATAGGIO PROTETTO VERIFICATO."
+        );
+
+        return {
+          simulazione: false,
+          salvato: true,
+          stato: statoSalvataggio,
+          operazioni:
+            preparazione.syncPreparato.operazioni.length,
+          verificaCompletata: true
+        };
 
       } catch (err) {
 
         // =========================================
-        // 8. CLASSIFICAZIONE ERRORE
+        // 9. GESTIONE ERRORI
         // =========================================
 
         if (!scritturaIniziata) {
-
           statoSalvataggio = "NON_INVIATO";
-
         } else if (!verificaCompletata) {
-
           statoSalvataggio = "ESITO_INCERTO";
-
         } else {
-
           statoSalvataggio = "VERIFICATO";
-
         }
 
         console.error(
@@ -3174,23 +3214,11 @@
           "RIPETIZIONE AUTOMATICA: false"
         );
 
-        if (statoSalvataggio === "ESITO_INCERTO") {
+        // Non modifica operazioniPendenti.
+        // Non ripete automaticamente il PUT.
 
-          console.warn(
-            "ATTENZIONE: esito della scrittura incerto."
-          );
-
-          console.warn(
-            "Verificare lo stato remoto prima di riprovare."
-          );
-
-        }
-
-        // Nessuna modifica alle operazioni locali
         throw err;
-
       }
-
     }
 
     function confrontaEsitoSyncIncerto(
@@ -3513,10 +3541,14 @@
 
         },
 
-        // Non conferma il PUT
-        verificaCompletata: false,
+        // Conferma soltanto la verifica del contenuto.
+        // La conferma del PUT resta responsabilità
+        // della funzione di salvataggio.
+        verificaCompletata:
+          confronto.corrisponde &&
+          controlloComplessivoSuperato,
 
-        // Nessuna ripetizione automatica
+        // Nessuna ripetizione automatica.
         ripetizioneAutomatica: false
 
       };
