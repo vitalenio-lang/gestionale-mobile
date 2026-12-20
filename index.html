@@ -4662,6 +4662,18 @@
 
       function esisteDeleteSuccessivo(indice, syncId) {
 
+        // Il DELETE deve essere confermato
+        // e il movimento deve essere assente
+        // dal database.
+
+        const movimentoAncoraPresente = database.some(
+          m => m.syncId === syncId && m.dbId != null
+        );
+
+        if (movimentoAncoraPresente) {
+          return false;
+        }
+
         return operazioni
           .slice(indice + 1)
           .some(op =>
