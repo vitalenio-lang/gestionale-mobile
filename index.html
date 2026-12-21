@@ -2168,6 +2168,21 @@
     ) {
 
       // =========================================
+      // BLOCCO DI SICUREZZA PULIZIA REALE
+      // =========================================
+
+      const PULIZIA_REALE_ABILITATA = false;
+
+      if (!simulazione && !PULIZIA_REALE_ABILITATA) {
+
+        throw new Error(
+          "Pulizia reale disabilitata. " +
+          "Utilizzare esclusivamente la simulazione."
+        );
+
+      }
+
+      // =========================================
       // 1. INIZIALIZZAZIONE MICROSOFT
       // =========================================
 
