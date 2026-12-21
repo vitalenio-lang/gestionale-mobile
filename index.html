@@ -3435,6 +3435,17 @@
           }
         );
 
+        // Gestione esplicita del conflitto eTag.
+        if (rispostaSalvataggio.status === 412) {
+
+          throw new Error(
+            "CONFLITTO ETAG: sync.json è stato modificato. " +
+            "Salvataggio non verificato. " +
+            "Non ripetere automaticamente."
+          );
+
+        }
+
         if (!rispostaSalvataggio.ok) {
           throw new Error(
             "Salvataggio non verificato. HTTP: " +
