@@ -1292,6 +1292,19 @@
     }
 
     function toggleEsito(id) {
+
+      // Blocca la modifica veloce se i dati locali
+      // non sono stati caricati correttamente.
+      if (!caricamentoOperazioniValido) {
+
+        alert(
+          "Impossibile modificare lo stato: " +
+          "i dati locali non sono stati caricati correttamente."
+        );
+
+        return;
+      }
+
       const movimento = movimenti.find((m) => m.id === id);
 
       if (!movimento) return;
@@ -1342,7 +1355,7 @@
         }
         if (movimentoInModifica === null) return;
 
-        if (!confirm("Eliminare il movimento?")) return;
+        if (!confirm("Sei sicuro di voler eliminare questo movimento?")) return;
 
         const movimentoDaEliminare = movimenti.find(
           (m) => m.id === movimentoInModifica,
@@ -1662,7 +1675,31 @@
 
       // Aggiorna i dati locali e la visualizzazione.
       ricostruisciMovimenti();
-      salvaDatiLocali();
+
+      const salvataggioLocaleRiuscito = salvaDatiLocali();
+
+      if (!salvataggioLocaleRiuscito) {
+        throw new Error(
+          "Salvataggio locale non riuscito. " +
+          "Sincronizzazione remota non avviata."
+        );
+      }
+
+      // =========================================
+      // SIMULAZIONE AUTOMATICA ONEDRIVE
+      // =========================================
+
+      // La scrittura reale rimane disabilitata.
+      // La simulazione non modifica sync.json.
+
+      avviaSalvataggioProtetto(true).catch(err => {
+
+        console.error(
+          "Errore simulazione automatica OneDrive:",
+          err
+        );
+
+      });
 
     }
 
