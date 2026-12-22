@@ -1579,6 +1579,90 @@
       return "LOCALE";
     }
 
+    function marcaOperazioniInviate(operazioniVerificate) {
+
+      if (!Array.isArray(operazioniVerificate)) {
+        throw new Error(
+          "Elenco operazioni verificate non valido."
+        );
+      }
+
+      // Identificativi delle operazioni verificate.
+      const verificatePerId = new Map();
+
+      for (const op of operazioniVerificate) {
+
+        if (
+          !op ||
+          !op.operazioneId ||
+          !op.syncId ||
+          !op.azione
+        ) {
+          throw new Error(
+            "Operazione verificata non valida."
+          );
+        }
+
+        verificatePerId.set(
+          op.operazioneId,
+          op
+        );
+      }
+
+      let numeroMarcato = 0;
+
+      for (const op of operazioniPendenti) {
+
+        const verificata =
+          verificatePerId.get(op.operazioneId);
+
+        if (!verificata) {
+          continue;
+        }
+
+        // Verifica identità completa.
+        if (
+          op.syncId !== verificata.syncId ||
+          op.azione !== verificata.azione
+        ) {
+          continue;
+        }
+
+        // Non modificare operazioni già inviate
+        // o confermate.
+        if (statoOperazione(op) !== "LOCALE") {
+          continue;
+        }
+
+        // Confronta i dati escludendo lo stato.
+        const { statoSync: statoLocale, ...datiLocali } = op;
+        const { statoSync: statoRemoto, ...datiRemoti } = verificata;
+
+        if (
+          JSON.stringify(datiLocali) !==
+          JSON.stringify(datiRemoti)
+        ) {
+          continue;
+        }
+
+        // Il contenuto corrisponde.
+        op.statoSync = "INVIATA";
+        numeroMarcato++;
+      }
+
+      if (numeroMarcato > 0) {
+
+        if (!salvaDatiLocali()) {
+          throw new Error(
+            "Impossibile salvare lo stato INVIATA."
+          );
+        }
+
+      }
+
+      return numeroMarcato;
+    }
+
     function registraOperazione(syncId, azione, movimento = null) {
 
       // Blocca la registrazione se i dati locali
@@ -3532,6 +3616,18 @@
 
         verificaCompletata = true;
         statoSalvataggio = "VERIFICATO";
+
+        // Aggiorna soltanto le operazioni locali
+        // effettivamente presenti nel contenuto verificato.
+        const numeroOperazioniInviate =
+          marcaOperazioniInviate(
+            preparazione.syncPreparato.operazioni
+          );
+
+        console.log(
+          "OPERAZIONI MARCATE INVIATA:",
+          numeroOperazioniInviate
+        );
 
         console.log(
           "SALVATAGGIO PROTETTO VERIFICATO."
