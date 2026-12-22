@@ -3657,10 +3657,26 @@
 
         // Aggiorna soltanto le operazioni locali
         // effettivamente presenti nel contenuto verificato.
-        const numeroOperazioniInviate =
-          marcaOperazioniInviate(
-            preparazione.syncPreparato.operazioni
+        let numeroOperazioniInviate;
+
+        try {
+
+          numeroOperazioniInviate =
+            marcaOperazioniInviate(
+              preparazione.syncPreparato.operazioni
+            );
+
+        } catch (erroreLocale) {
+
+          throw new Error(
+            "SALVATAGGIO REMOTO VERIFICATO, " +
+            "MA AGGIORNAMENTO LOCALE FALLITO. " +
+            "Non ripetere il PUT. " +
+            "Dettaglio: " +
+            erroreLocale.message
           );
+
+        }
 
         console.log(
           "OPERAZIONI MARCATE INVIATA:",
@@ -3675,8 +3691,13 @@
           simulazione: false,
           salvato: true,
           stato: statoSalvataggio,
+
           operazioni:
             preparazione.syncPreparato.operazioni.length,
+
+          operazioniMarcateInviata:
+            numeroOperazioniInviate,
+
           verificaCompletata: true
         };
 
