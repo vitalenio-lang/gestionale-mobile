@@ -3511,9 +3511,23 @@
           };
         }
 
+
+        // =========================================
+        // BLOCCO SCRITTURA SENZA OPERAZIONI
+        // =========================================
+
+        if (
+          preparazione.syncPreparato.operazioni.length === 0
+        ) {
+          throw new Error(
+            "Salvataggio annullato: nessuna operazione da inviare."
+          );
+        }
+
         // =========================================
         // 4. AUTENTICAZIONE
         // =========================================
+
 
         await inizializzazioneMsal;
 
