@@ -381,7 +381,9 @@
         </button>
 
         <button onclick="resetSync()">Reset Sync</button>
-        <button onclick="testOneDrive()">Test OneDrive</button>
+        <button type="button" id="btnInvioManualeSync" disabled>
+          Invio Sync Manuale
+        </button>
         <button id="btnTutti" class="tag active" onclick="cambiaFiltro('Tutti')">
           Tutti
         </button>
@@ -2915,6 +2917,7 @@
 
       alert("Sync azzerata");
     }
+
     async function testOneDrive() {
       try {
         const response = await fetch("INCOLLA_QUI_URL_COMPLETO");
@@ -3403,6 +3406,36 @@
     let salvataggioInCorso = false;
 
     async function avviaSalvataggioProtetto(simulazione = true) {
+
+      // =========================================
+      // INVIO SYNC MANUALE - SICUREZZA INIZIALE
+      // =========================================
+
+      document
+        .getElementById("btnInvioManualeSync")
+        .addEventListener("click", async function () {
+
+          try {
+
+            const risultato =
+              await avviaSalvataggioProtetto(true);
+
+            console.log(
+              "INVIO MANUALE - SIMULAZIONE:",
+              risultato
+            );
+
+          } catch (err) {
+
+            console.error(
+              "ERRORE INVIO MANUALE:",
+              err
+            );
+
+          }
+
+        });
+
 
       // Impedisce due salvataggi contemporanei
       // e la sovrapposizione con una pulizia.
