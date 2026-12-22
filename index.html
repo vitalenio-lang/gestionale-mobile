@@ -3417,6 +3417,17 @@
 
           try {
 
+            const conferma = confirm(
+              "Confermi l'avvio manuale della sincronizzazione?"
+            );
+
+            if (!conferma) {
+              console.log(
+                "INVIO MANUALE ANNULLATO DALL'UTENTE."
+              );
+              return;
+            }
+
             const risultato =
               await avviaSalvataggioProtetto(true);
 
