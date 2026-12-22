@@ -1587,7 +1587,16 @@
         );
       }
 
-      // Identificativi delle operazioni verificate.
+      if (!caricamentoOperazioniValido) {
+        throw new Error(
+          "Salvataggio locale bloccato: caricamento non valido."
+        );
+      }
+
+      // =========================================
+      // 1. IDENTIFICATIVI VERIFICATI
+      // =========================================
+
       const verificatePerId = new Map();
 
       for (const op of operazioniVerificate) {
@@ -1596,22 +1605,38 @@
           !op ||
           !op.operazioneId ||
           !op.syncId ||
-          !op.azione
+          !["INSERT", "UPDATE", "DELETE"].includes(op.azione)
         ) {
           throw new Error(
             "Operazione verificata non valida."
           );
         }
 
-        verificatePerId.set(
-          op.operazioneId,
-          op
-        );
+        const precedente = verificatePerId.get(op.operazioneId);
+
+        if (precedente) {
+          throw new Error(
+            "OperazioneId duplicato tra le operazioni verificate."
+          );
+        }
+
+        verificatePerId.set(op.operazioneId, op);
       }
+
+      // =========================================
+      // 2. COPIA DELLE OPERAZIONI LOCALI
+      // =========================================
+
+      const operazioniAggiornate =
+        structuredClone(operazioniPendenti);
 
       let numeroMarcato = 0;
 
-      for (const op of operazioniPendenti) {
+      // =========================================
+      // 3. AGGIORNAMENTO DELLA COPIA
+      // =========================================
+
+      for (const op of operazioniAggiornate) {
 
         const verificata =
           verificatePerId.get(op.operazioneId);
@@ -1620,7 +1645,6 @@
           continue;
         }
 
-        // Verifica identità completa.
         if (
           op.syncId !== verificata.syncId ||
           op.azione !== verificata.azione
@@ -1628,13 +1652,10 @@
           continue;
         }
 
-        // Non modificare operazioni già inviate
-        // o confermate.
         if (statoOperazione(op) !== "LOCALE") {
           continue;
         }
 
-        // Confronta i dati escludendo lo stato.
         const { statoSync: statoLocale, ...datiLocali } = op;
         const { statoSync: statoRemoto, ...datiRemoti } = verificata;
 
@@ -1645,20 +1666,37 @@
           continue;
         }
 
-        // Il contenuto corrisponde.
         op.statoSync = "INVIATA";
         numeroMarcato++;
       }
 
-      if (numeroMarcato > 0) {
+      // =========================================
+      // 4. NESSUNA OPERAZIONE DA MARCARE
+      // =========================================
 
-        if (!salvaDatiLocali()) {
-          throw new Error(
-            "Impossibile salvare lo stato INVIATA."
-          );
-        }
-
+      if (numeroMarcato === 0) {
+        return 0;
       }
+
+      // =========================================
+      // 5. SALVATAGGIO PRIMA DELLA MODIFICA
+      // =========================================
+
+      localStorage.setItem(
+        "operazioniPendenti",
+        JSON.stringify(operazioniAggiornate)
+      );
+
+      // =========================================
+      // 6. AGGIORNAMENTO MEMORIA
+      // =========================================
+
+      operazioniPendenti = operazioniAggiornate;
+
+      console.log(
+        "OPERAZIONI MARCATE INVIATA:",
+        numeroMarcato
+      );
 
       return numeroMarcato;
     }
