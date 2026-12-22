@@ -3428,6 +3428,11 @@
               return;
             }
 
+            // Impedisce ulteriori clic dopo la conferma.
+            document.getElementById(
+              "btnInvioManualeSync"
+            ).disabled = true;
+
             const risultato =
               await avviaSalvataggioProtetto(true);
 
