@@ -509,6 +509,27 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@4.30.0/lib/msal-browser.min.js"></script>
   <script>
+    // Configurazione autenticazione Microsoft
+    const msalConfig = {
+      auth: {
+        clientId: "7d421762-cc77-41cb-a043-910ba77508fc",
+        authority: "https://login.microsoftonline.com/consumers",
+        redirectUri: "https://vitalenio-lang.github.io/gestionale-mobile/"
+      },
+      cache: {
+        cacheLocation: "localStorage",
+        storeAuthStateInCookie: false
+      }
+    };
+
+    // Istanza MSAL
+    const msalInstance =
+      new msal.PublicClientApplication(msalConfig);
+
+    // Inizializzazione MSAL
+    const inizializzazioneMsal =
+      msalInstance.initialize();
+
     const mesi = [
       "Gennaio",
       "Febbraio",
