@@ -803,7 +803,7 @@
     let operazioniPendenti = [];
     let movimenti = [];
     // Protegge i dati locali se il caricamento fallisce.
-    let caricamentoOperazioniValido = true;
+    let caricamentoOperazioniValido = false;
 
     const movimentiPendentiSalvati =
       localStorage.getItem("movimentiPendenti");
@@ -827,6 +827,7 @@
 
         // Utilizza soltanto dati validati.
         operazioniPendenti = operazioniCaricate;
+        caricamentoOperazioniValido = true;
 
         console.log(
           "Operazioni pendenti locali caricate:",
@@ -854,6 +855,10 @@
 
       }
 
+    } else {
+      // Nessuna operazione pendente salvata.
+      operazioniPendenti = [];
+      caricamentoOperazioniValido = true;
     }
 
     let movimentoInModifica = null;
