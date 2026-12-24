@@ -3928,14 +3928,17 @@
 
       for (const op of operazioni) {
 
-        if (op.Azione !== "INSERT") {
+        const azione = op.Azione ?? op.azione;
+        const syncId = op.SyncId ?? op.syncId;
+
+        if (azione !== "INSERT") {
           continue;
         }
 
-        if (syncIdVisti.has(op.SyncId)) {
-          duplicati.add(op.SyncId);
+        if (syncIdVisti.has(syncId)) {
+          duplicati.add(syncId);
         } else {
-          syncIdVisti.add(op.SyncId);
+          syncIdVisti.add(syncId);
         }
       }
 
@@ -3956,19 +3959,28 @@
 
       for (const op of operazioni) {
 
-        if (op.Azione === "DELETE") {
+        const operazioneId =
+          op.OperazioneId ?? op.operazioneId;
 
-          syncIdCancellati.add(op.SyncId);
+        const syncId =
+          op.SyncId ?? op.syncId;
+
+        const azione =
+          op.Azione ?? op.azione;
+
+        if (azione === "DELETE") {
+
+          syncIdCancellati.add(syncId);
 
         } else if (
-          op.Azione === "UPDATE" &&
-          syncIdCancellati.has(op.SyncId)
+          azione === "UPDATE" &&
+          syncIdCancellati.has(syncId)
         ) {
 
           anomalie.push({
-            OperazioneId: op.OperazioneId,
-            SyncId: op.SyncId,
-            Azione: op.Azione
+            OperazioneId: operazioneId,
+            SyncId: syncId,
+            Azione: azione
           });
 
         }
@@ -4162,14 +4174,15 @@
 
         if (
           !operazione ||
-          !operazione.OperazioneId
+          !(operazione.OperazioneId ?? operazione.operazioneId)
         ) {
           throw new Error(
             "Operazione remota senza OperazioneId."
           );
         }
 
-        const id = operazione.OperazioneId;
+        const id =
+          operazione.OperazioneId ?? operazione.operazioneId;
 
         conteggiRemote.set(
           id,
@@ -4192,14 +4205,15 @@
 
         if (
           !operazione ||
-          !operazione.OperazioneId
+          !(operazione.OperazioneId ?? operazione.operazioneId)
         ) {
           throw new Error(
             "Operazione prevista senza OperazioneId."
           );
         }
 
-        const id = operazione.OperazioneId;
+        const id =
+          operazione.OperazioneId ?? operazione.operazioneId;
 
         conteggiPrevisti.set(
           id,
@@ -4245,7 +4259,8 @@
 
       for (const operazione of operazioniPreviste) {
 
-        const id = operazione.OperazioneId;
+        const id =
+          operazione.OperazioneId ?? operazione.operazioneId;
 
         if (!mappaRemote.has(id)) {
 
@@ -4279,12 +4294,12 @@
 
       const ordinePrevisto =
         operazioniPreviste.map(
-          op => op.OperazioneId
+          op => op.OperazioneId ?? op.operazioneId
         );
 
       const ordineRemoto =
         operazioniRemote.map(
-          op => op.OperazioneId
+          op => op.OperazioneId ?? op.operazioneId
         );
 
       const ordineCorrispondente =
