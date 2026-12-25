@@ -3477,7 +3477,40 @@
     // deve essere ripetuta quando OneDrive è libero.
     let salvataggioAutomaticoInAttesa = false;
 
+    // Blocca nuovi invii automatici dopo
+    // un salvataggio remoto con esito incerto.
+    let invioAutomaticoBloccato = true;
+
+    try {
+
+      // Il blocco viene rimosso soltanto se
+      // il valore salvato è esplicitamente "false".
+      invioAutomaticoBloccato =
+        localStorage.getItem("bloccoInvioAutomatico") !== "false";
+
+    } catch (err) {
+
+      // In caso di errore di lettura,
+      // mantiene il blocco attivo.
+      invioAutomaticoBloccato = true;
+
+      console.error(
+        "Impossibile leggere il blocco invio automatico:",
+        err
+      );
+
+    }
+
     function recuperaSalvataggioAutomatico() {
+
+      // Blocca il recupero dopo un esito remoto incerto.
+      if (invioAutomaticoBloccato) {
+        console.warn(
+          "Recupero automatico bloccato: " +
+          "verificare prima l'esito remoto."
+        );
+        return;
+      }
 
       // Nessuna richiesta da recuperare.
       if (!salvataggioAutomaticoInAttesa) {
@@ -3502,6 +3535,17 @@
     }
 
     async function avviaSalvataggioProtetto(simulazione = true) {
+
+      // Blocca gli invii reali se esiste
+      // un precedente salvataggio da verificare.
+      if (!simulazione && invioAutomaticoBloccato) {
+
+        throw new Error(
+          "Invio reale bloccato: " +
+          "verificare prima lo stato della sincronizzazione."
+        );
+
+      }
 
       // Impedisce due salvataggi contemporanei
       // e la sovrapposizione con una pulizia.
@@ -3554,6 +3598,16 @@
       // =========================================
 
       const SCRITTURA_REALE_ABILITATA = false;
+
+      // Protezione anche per le chiamate dirette.
+      if (!simulazione && invioAutomaticoBloccato) {
+
+        throw new Error(
+          "Salvataggio reale bloccato: " +
+          "esito precedente da verificare."
+        );
+
+      }
 
       let statoSalvataggio = "NON_INVIATO";
       let scritturaIniziata = false;
@@ -3836,6 +3890,36 @@
           statoSalvataggio = "ESITO_INCERTO";
         } else {
           statoSalvataggio = "VERIFICATO";
+        }
+
+        // Blocca nuovi invii automatici quando
+        // una scrittura remota è stata avviata.
+        if (scritturaIniziata) {
+
+          invioAutomaticoBloccato = true;
+
+          try {
+
+            localStorage.setItem(
+              "bloccoInvioAutomatico",
+              "true"
+            );
+
+          } catch (erroreBlocco) {
+
+            console.error(
+              "IMPOSSIBILE SALVARE IL BLOCCO PERSISTENTE:",
+              erroreBlocco
+            );
+
+          }
+
+          console.error(
+            "INVIO AUTOMATICO BLOCCATO: " +
+            "verificare lo stato remoto e locale " +
+            "prima di un nuovo tentativo."
+          );
+
         }
 
         console.error(
