@@ -2385,6 +2385,10 @@
         puliziaInCorso = false;
         operazioneOneDriveInCorso = false;
 
+        // Recupera eventuali richieste automatiche
+        // rimaste in attesa durante la pulizia.
+        recuperaSalvataggioAutomatico();
+
       }
     }
 
@@ -3469,66 +3473,54 @@
 
     let salvataggioInCorso = false;
 
+    // Indica che una richiesta automatica
+    // deve essere ripetuta quando OneDrive è libero.
+    let salvataggioAutomaticoInAttesa = false;
+
+    function recuperaSalvataggioAutomatico() {
+
+      // Nessuna richiesta da recuperare.
+      if (!salvataggioAutomaticoInAttesa) {
+        return;
+      }
+
+      // Attende che OneDrive sia libero.
+      if (operazioneOneDriveInCorso) {
+        return;
+      }
+
+      // Consuma la richiesta in attesa.
+      salvataggioAutomaticoInAttesa = false;
+
+      // Per ora esegue soltanto una simulazione.
+      avviaSalvataggioProtetto(true).catch(err => {
+        console.error(
+          "Errore recupero automatico OneDrive:",
+          err
+        );
+      });
+    }
+
     async function avviaSalvataggioProtetto(simulazione = true) {
-
-      // =========================================
-      // INVIO SYNC MANUALE - SICUREZZA INIZIALE
-      // =========================================
-
-      document
-        .getElementById("btnInvioManualeSync")
-        .addEventListener("click", async function () {
-
-          try {
-
-            const conferma = confirm(
-              "Confermi l'avvio manuale della sincronizzazione?"
-            );
-
-            if (!conferma) {
-              console.log(
-                "INVIO MANUALE ANNULLATO DALL'UTENTE."
-              );
-              return;
-            }
-
-            // Impedisce ulteriori clic dopo la conferma.
-            document.getElementById(
-              "btnInvioManualeSync"
-            ).disabled = true;
-
-            const risultato =
-              await avviaSalvataggioProtetto(true);
-
-            console.log(
-              "INVIO MANUALE - SIMULAZIONE:",
-              risultato
-            );
-
-          } catch (err) {
-
-            console.error(
-              "ERRORE INVIO MANUALE:",
-              err
-            );
-
-          }
-
-        });
-
 
       // Impedisce due salvataggi contemporanei
       // e la sovrapposizione con una pulizia.
 
       if (salvataggioInCorso || operazioneOneDriveInCorso) {
 
+        // Memorizza la necessità di ripetere
+        // il salvataggio automatico.
+        salvataggioAutomaticoInAttesa = true;
+
         console.warn(
-          "Operazione OneDrive già in corso. Salvataggio ignorato."
+          "Operazione OneDrive già in corso. " +
+          "Salvataggio automatico messo in attesa."
         );
 
         return {
           avviato: false,
-          motivo: "OPERAZIONE_ONEDRIVE_IN_CORSO"
+          motivo: "OPERAZIONE_ONEDRIVE_IN_CORSO",
+          inAttesa: true
         };
       }
 
@@ -3545,6 +3537,10 @@
 
         salvataggioInCorso = false;
         operazioneOneDriveInCorso = false;
+
+        // Recupera eventuali richieste automatiche
+        // rimaste in attesa durante il salvataggio.
+        recuperaSalvataggioAutomatico();
 
       }
     }
