@@ -1066,7 +1066,11 @@
 
           registraOperazione(movimento.syncId, "UPDATE", movimento);
           ottimizzaOperazioniPendenti();
-          salvaDatiLocali();
+          if (!salvaDatiLocali()) {
+            throw new Error(
+              "Salvataggio locale non riuscito dopo la modifica."
+            );
+          }
           ricostruisciMovimenti();
         }
 
@@ -1376,7 +1380,11 @@
           registraOperazione(movimentoDaEliminare.syncId, "DELETE");
         }
 
-        salvaDatiLocali();
+        if (!salvaDatiLocali()) {
+          throw new Error(
+            "Salvataggio locale non riuscito dopo l'eliminazione."
+          );
+        }
 
 
         movimentoInModifica = null;
@@ -1531,39 +1539,90 @@
 
     function salvaDatiLocali() {
 
-      // =========================================
-      // PROTEZIONE DATI LOCALI
-      // =========================================
-
+      // Blocca il salvataggio se il caricamento non è valido.
       if (!caricamentoOperazioniValido) {
+        console.error(
+          "SALVATAGGIO BLOCCATO: dati locali non validi."
+        );
+        return false;
+      }
+
+      try {
+
+        const movimentiJson =
+          JSON.stringify(movimentiPendenti);
+
+        const operazioniJson =
+          JSON.stringify(operazioniPendenti);
+
+        // Conserva i valori precedenti.
+        const movimentiPrecedenti =
+          localStorage.getItem("movimentiPendenti");
+
+        const operazioniPrecedenti =
+          localStorage.getItem("operazioniPendenti");
+
+        try {
+
+          localStorage.setItem(
+            "movimentiPendenti",
+            movimentiJson
+          );
+
+          localStorage.setItem(
+            "operazioniPendenti",
+            operazioniJson
+          );
+
+          return true;
+
+        } catch (err) {
+
+          // Tenta di ripristinare i valori precedenti.
+          try {
+
+            if (movimentiPrecedenti === null) {
+              localStorage.removeItem("movimentiPendenti");
+            } else {
+              localStorage.setItem(
+                "movimentiPendenti",
+                movimentiPrecedenti
+              );
+            }
+
+            if (operazioniPrecedenti === null) {
+              localStorage.removeItem("operazioniPendenti");
+            } else {
+              localStorage.setItem(
+                "operazioniPendenti",
+                operazioniPrecedenti
+              );
+            }
+
+          } catch (erroreRipristino) {
+            console.error(
+              "RIPRISTINO LOCALE FALLITO:",
+              erroreRipristino
+            );
+          }
+
+          console.error(
+            "ERRORE SALVATAGGIO LOCALE:",
+            err
+          );
+
+          return false;
+        }
+
+      } catch (err) {
 
         console.error(
-          "SALVATAGGIO BLOCCATO: " +
-          "le operazioni pendenti non sono state caricate correttamente."
+          "ERRORE PREPARAZIONE DATI LOCALI:",
+          err
         );
 
         return false;
       }
-
-      // =========================================
-      // SALVATAGGIO MOVIMENTI PENDENTI
-      // =========================================
-
-      localStorage.setItem(
-        "movimentiPendenti",
-        JSON.stringify(movimentiPendenti)
-      );
-
-      // =========================================
-      // SALVATAGGIO OPERAZIONI PENDENTI
-      // =========================================
-
-      localStorage.setItem(
-        "operazioniPendenti",
-        JSON.stringify(operazioniPendenti)
-      );
-
-      return true;
     }
 
     function statoOperazione(op) {
@@ -5560,7 +5619,11 @@
       );
 
       // Conserva gli altri dati locali.
-      salvaDatiLocali();
+      if (!salvaDatiLocali()) {
+        throw new Error(
+          "Salvataggio locale non riuscito dopo la riconciliazione."
+        );
+      }
 
       // Ricostruisce la visualizzazione.
       ricostruisciMovimenti();
