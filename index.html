@@ -3044,6 +3044,19 @@
     async function testSalvataggioProtettoOneDrive(
       simulazione = true
     ) {
+      // =========================================
+      // BLOCCO SCRITTURA REALE FILE DI TEST
+      // =========================================
+
+      const SCRITTURA_TEST_ABILITATA = false;
+
+      if (!simulazione && !SCRITTURA_TEST_ABILITATA) {
+
+        throw new Error(
+          "Scrittura reale del file di test disabilitata."
+        );
+
+      }
 
       // 1. Inizializzazione Microsoft
       await inizializzazioneMsal;
@@ -3253,6 +3266,20 @@
     }
 
     async function testConcorrenzaRealeOneDrive() {
+
+      // =========================================
+      // BLOCCO TEST CONCORRENZA REALE
+      // =========================================
+
+      const TEST_CONCORRENZA_REALE_ABILITATO = false;
+
+      if (!TEST_CONCORRENZA_REALE_ABILITATO) {
+
+        throw new Error(
+          "Test di concorrenza reale disabilitato."
+        );
+
+      }
 
       // =========================================
       // 1. INIZIALIZZAZIONE
