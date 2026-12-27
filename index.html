@@ -3584,6 +3584,39 @@
       });
     }
 
+  function verificaSbloccoIniziale() {
+
+    const valore =
+      localStorage.getItem("bloccoInvioAutomatico");
+
+    if (valore === "true") {
+      return {
+        consentito: false,
+        motivo: "BLOCCO_PERSISTENTE"
+      };
+    }
+
+    if (valore === null) {
+      return {
+        consentito: false,
+        motivo: "STATO_INIZIALE_DA_VERIFICARE"
+      };
+    }
+
+    if (valore === "false") {
+      return {
+        consentito: true,
+        motivo: "BLOCCO_GIA_DISATTIVATO"
+      };
+    }
+
+    return {
+      consentito: false,
+      motivo: "VALORE_NON_RICONOSCIUTO"
+    };
+  }
+
+
     async function avviaSalvataggioProtetto(simulazione = true) {
 
       // Blocca gli invii reali se esiste
