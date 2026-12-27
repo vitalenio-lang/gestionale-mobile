@@ -373,7 +373,28 @@
           "></div>
 
       <div class="filtri">
-        <button onclick="avviaSalvataggioProtetto(true).catch(err => console.error('DEBUG SYNC:', err))">
+        <button type="button" onclick="
+            const operazioni = JSON.parse(
+                localStorage.getItem('operazioniPendenti') || '[]'
+            );
+        
+            const movimentiLocaliDebug = JSON.parse(
+                localStorage.getItem('movimentiPendenti') || '[]'
+            );
+        
+            const test = operazioni.filter(op =>
+                op.data?.note === 'TEST SINCRONIZZAZIONE 1617' ||
+                op.data?.Note === 'TEST SINCRONIZZAZIONE 1617'
+            );
+        
+            alert(
+                'Operazioni pendenti: ' + operazioni.length +
+                '\nMovimenti pendenti: ' + movimentiLocaliDebug.length +
+                '\nOperazioni del test: ' + test.length +
+                '\nStato test: ' +
+                (test.length ? test.map(op => op.statoSync).join(', ') : 'NON TROVATO')
+            );
+        ">
           Debug Sync
         </button>
         <button onclick="avviaPuliziaProtetta(true).catch(err => console.error('DEBUG PULIZIA:', err))">
