@@ -392,7 +392,9 @@
                 '\nMovimenti pendenti: ' + movimentiLocaliDebug.length +
                 '\nOperazioni del test: ' + test.length +
                 '\nStato test: ' +
-                (test.length ? test.map(op => op.statoSync).join(', ') : 'NON TROVATO')
+                (test.length ? test.map(op => op.statoSync).join(', ') : 'NON TROVATO') +
+                '\nBlocco invio automatico: ' +
+                localStorage.getItem('bloccoInvioAutomatico')
             );
         ">
           Debug Sync
