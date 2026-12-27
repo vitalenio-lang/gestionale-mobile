@@ -391,6 +391,8 @@
                 'Operazioni pendenti: ' + operazioni.length +
                 '\nMovimenti pendenti: ' + movimentiLocaliDebug.length +
                 '\nOperazioni del test: ' + test.length +
+                '\nID operazione test: ' +
+                (test.length ? test.map(op => op.operazioneId).join(', ') : 'NON TROVATO') +
                 '\nStato test: ' +
                 (test.length ? test.map(op => op.statoSync).join(', ') : 'NON TROVATO') +
                 '\nBlocco invio automatico: ' +
