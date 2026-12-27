@@ -5131,6 +5131,11 @@
 
     async function salvaSyncSuOneDrive() {
 
+      // Funzione obsoleta: scrittura diretta non protetta.
+      throw new Error(
+        "Funzione obsoleta disabilitata. Utilizzare salvaSyncProtettoSuOneDrive."
+      );
+
       // Verifica l'autenticazione Microsoft
       await inizializzazioneMsal;
 
