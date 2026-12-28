@@ -405,6 +405,22 @@
         ">
           Debug Sync
         </button>
+        <button type="button" onclick="
+            avviaSalvataggioProtetto(true)
+                .then(r => {
+                    alert(
+                        'SIMULAZIONE COMPLETATA' +
+                        '\nOperazioni preparate: ' + r.operazioni +
+                        '\nSalvato: ' + r.salvato +
+                        '\nStato: ' + r.stato
+                    );
+                })
+                .catch(err => {
+                    alert('ERRORE SIMULAZIONE: ' + err.message);
+                });
+        ">
+          Debug Simulazione
+        </button>
         <button onclick="avviaPuliziaProtetta(true).catch(err => console.error('DEBUG PULIZIA:', err))">
           Debug Pulizia
         </button>
