@@ -3625,6 +3625,15 @@
 
     async function avviaSalvataggioProtetto(simulazione = true) {
 
+      // Diagnostica dello stato iniziale.
+      // Non modifica il blocco e non autorizza invii.
+      const verificaIniziale = verificaSbloccoIniziale();
+
+      console.log(
+        "VERIFICA SBLOCCO INIZIALE:",
+        verificaIniziale
+      );
+
       // Blocca gli invii reali se esiste
       // un precedente salvataggio da verificare.
       if (!simulazione && invioAutomaticoBloccato) {
