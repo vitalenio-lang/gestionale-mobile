@@ -472,7 +472,25 @@
                         [JSON.stringify(operazioniBackup, null, 2)],
                         { type: 'application/json' }
                     );
-        
+                    const fileBackup = new File(
+                        [blob],
+                        'backup_operazioni_pendenti.json',
+                        { type: 'application/json' }
+                    );
+
+                    const condivisioneDisponibile =
+                        typeof navigator.share === 'function' &&
+                        typeof navigator.canShare === 'function' &&
+                        navigator.canShare({
+                            files: [fileBackup]
+                        });
+
+                    alert(
+                        'Condivisione file iOS: ' +
+                        (condivisioneDisponibile ? 'DISPONIBILE' : 'NON DISPONIBILE')
+                    );
+
+                    return;
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
         
