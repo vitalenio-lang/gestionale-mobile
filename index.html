@@ -453,6 +453,25 @@
           Debug Pulizia Locale
         </button>
         <button type="button" onclick="
+            try {
+                const risultatoPulizia =
+                    pulisciOperazioniTestPrecedenti(true);
+        
+                alert(
+                    'SIMULAZIONE PULIZIA PROTETTA' +
+                    '\nOperazioni totali: ' + risultatoPulizia.totali +
+                    '\nDa escludere: ' + risultatoPulizia.escluse +
+                    '\nDa conservare: ' + risultatoPulizia.conservate +
+                    '\n\nNESSUNA MODIFICA EFFETTUATA'
+                );
+        
+            } catch (err) {
+                alert('ERRORE: ' + err.message);
+            }
+        ">
+          Test Pulizia Protetta
+        </button>
+        <button type="button" onclick="
             (() => {
                 try {
                     const datiBackup = localStorage.getItem('operazioniPendenti');
@@ -1695,6 +1714,80 @@
         totale: operazioni.length
       };
     }
+
+    function pulisciOperazioniTestPrecedenti(simulazione = true) {
+
+      const idsDaEscludere = new Set([
+        "c7c9cb98-79a1-4b50-83b8-9a96fbe6daf8",
+        "356e8bf5-805c-488f-b9d2-6eb2aa410906"
+      ]);
+
+      // Controllo preliminare
+      if (!caricamentoOperazioniValido) {
+        throw new Error(
+          "Operazioni locali non valide. Pulizia bloccata."
+        );
+      }
+
+      const daEscludere = operazioniPendenti.filter(
+        op => idsDaEscludere.has(op.operazioneId)
+      );
+
+      const daConservare = operazioniPendenti.filter(
+        op => !idsDaEscludere.has(op.operazioneId)
+      );
+
+      // Entrambe le operazioni devono essere presenti
+      if (daEscludere.length !== 2) {
+        throw new Error(
+          "Numero operazioni da escludere non valido: " +
+          daEscludere.length
+        );
+      }
+
+      // Simulazione: nessuna modifica
+      if (simulazione) {
+        return {
+          simulazione: true,
+          totali: operazioniPendenti.length,
+          escluse: daEscludere.length,
+          conservate: daConservare.length
+        };
+      }
+
+      // Conserva il riferimento originale
+      const operazioniOriginali = operazioniPendenti;
+
+      try {
+
+        // Aggiorna soltanto le operazioni in memoria
+        operazioniPendenti = daConservare;
+
+        // Salva tramite la funzione protetta esistente
+        const salvato = salvaDatiLocali();
+
+        if (!salvato) {
+          throw new Error(
+            "Salvataggio locale non riuscito."
+          );
+        }
+
+        return {
+          simulazione: false,
+          totali: operazioniOriginali.length,
+          escluse: daEscludere.length,
+          conservate: daConservare.length
+        };
+
+      } catch (err) {
+
+        // Ripristina l'array originale in memoria
+        operazioniPendenti = operazioniOriginali;
+
+        throw err;
+      }
+    }
+
 
     function salvaDatiLocali() {
 
