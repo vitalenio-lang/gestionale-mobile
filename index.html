@@ -452,6 +452,52 @@
         ">
           Debug Pulizia Locale
         </button>
+        <button type="button" onclick="
+            (() => {
+                try {
+                    const datiBackup = localStorage.getItem('operazioniPendenti');
+        
+                    if (!datiBackup) {
+                        alert('Nessuna operazione da salvare.');
+                        return;
+                    }
+        
+                    const operazioniBackup = JSON.parse(datiBackup);
+        
+                    if (!Array.isArray(operazioniBackup)) {
+                        throw new Error('Formato operazioni non valido.');
+                    }
+        
+                    const blob = new Blob(
+                        [JSON.stringify(operazioniBackup, null, 2)],
+                        { type: 'application/json' }
+                    );
+        
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+        
+                    link.href = url;
+                    link.download = 'backup_operazioni_pendenti.json';
+        
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+        
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+        
+                    alert(
+                        'Backup preparato.\n' +
+                        'Operazioni: ' + operazioniBackup.length +
+                        '\nVerificare il file scaricato.'
+                    );
+        
+                } catch (err) {
+                    alert('Errore backup: ' + err.message);
+                }
+            })();
+        ">
+          Backup Operazioni
+        </button>
         <button onclick="avviaPuliziaProtetta(true).catch(err => console.error('DEBUG PULIZIA:', err))">
           Debug Pulizia
         </button>
