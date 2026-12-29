@@ -409,6 +409,19 @@
           Debug Sync
         </button>
         <button type="button" onclick="
+            const verificaBlocco = verificaSbloccoIniziale();
+        
+            alert(
+                'DIAGNOSTICA BLOCCO INVIO' +
+                '\nConsentito: ' + verificaBlocco.consentito +
+                '\nMotivo: ' + verificaBlocco.motivo +
+                '\nValore persistente: ' +
+                localStorage.getItem('bloccoInvioAutomatico')
+            );
+        ">
+          Debug Blocco Invio
+        </button>
+        <button type="button" onclick="
             avviaSalvataggioProtetto(true)
                 .then(r => {
                     alert(
