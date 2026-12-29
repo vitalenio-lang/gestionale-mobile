@@ -455,14 +455,14 @@
         <button type="button" onclick="
             try {
                 const risultatoPulizia =
-                    pulisciOperazioniTestPrecedenti(true);
+                    pulisciOperazioniTestPrecedenti(false);
         
                 alert(
                     'SIMULAZIONE PULIZIA PROTETTA' +
                     '\nOperazioni totali: ' + risultatoPulizia.totali +
                     '\nDa escludere: ' + risultatoPulizia.escluse +
                     '\nDa conservare: ' + risultatoPulizia.conservate +
-                    '\n\nNESSUNA MODIFICA EFFETTUATA'
+                    '\n\nPULIZIA LOCALE COMPLETATA'
                 );
         
             } catch (err) {
