@@ -425,6 +425,37 @@
           Debug Simulazione
         </button>
         <button type="button" onclick="
+            if (this.disabled) return;
+        
+            if (!confirm(
+                'ATTENZIONE: verrà effettuata una scrittura reale su OneDrive.\n' +
+                'Confermi il test manuale?'
+            )) return;
+        
+            const pulsante = this;
+            pulsante.disabled = true;
+        
+            avviaSalvataggioProtetto(false)
+                .then(r => {
+                    alert(
+                        'RISULTATO INVIO REALE' +
+                        '\nOperazioni: ' + r.operazioni +
+                        '\nSalvato: ' + r.salvato +
+                        '\nStato: ' + r.stato +
+                        '\nVerifica completata: ' + r.verificaCompletata
+                    );
+                })
+                .catch(err => {
+                    alert(
+                        'ATTENZIONE: esito da verificare.\n' +
+                        err.message +
+                        '\nNon ripetere l’invio.'
+                    );
+                });
+        ">
+          TEST INVIO REALE
+        </button>
+        <button type="button" onclick="
            const operazioniPulizia = JSON.parse(
                 localStorage.getItem('operazioniPendenti') || '[]'
             );
@@ -3918,7 +3949,7 @@
       // CONFIGURAZIONE DI SICUREZZA
       // =========================================
 
-      const SCRITTURA_REALE_ABILITATA = false;
+      const SCRITTURA_REALE_ABILITATA = true;
 
       // Protezione anche per le chiamate dirette.
       if (!simulazione && invioAutomaticoBloccato) {
