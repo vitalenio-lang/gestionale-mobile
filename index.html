@@ -485,12 +485,29 @@
                             files: [fileBackup]
                         });
 
+                    if (condivisioneDisponibile) {
+
+                        navigator.share({
+                            files: [fileBackup],
+                            title: 'Backup operazioni pendenti'
+                        }).catch(err => {
+
+                            alert(
+                                'Condivisione non completata: ' +
+                                err.message
+                            );
+
+                        });
+
+                        return;
+                    }
+
                     alert(
-                        'Condivisione file iOS: ' +
-                        (condivisioneDisponibile ? 'DISPONIBILE' : 'NON DISPONIBILE')
+                        'La condivisione dei file non è disponibile.'
                     );
 
                     return;
+                    
                     const url = URL.createObjectURL(blob);
                     const link = document.createElement('a');
         
