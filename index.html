@@ -382,33 +382,29 @@
                 localStorage.getItem('movimentiPendenti') || '[]'
             );
         
-            const test = operazioni.filter(op =>
-                op.data?.note === 'TEST SINCRONIZZAZIONE 1617' ||
-                op.data?.Note === 'TEST SINCRONIZZAZIONE 1617'
-            );
-
-           if (test.length === 1) {
-                alert(
-                    'OPERAZIONE TEST COMPLETA:\n' +
-                    JSON.stringify(test[0], null, 2)
-                );
-            }
+            let messaggio =
+                'OPERAZIONI PENDENTI: ' + operazioni.length +
+                '\nMOVIMENTI PENDENTI: ' + movimentiLocaliDebug.length +
+                '\n\n';
         
-            alert(
-                'Operazioni pendenti: ' + operazioni.length +
-                '\nMovimenti pendenti: ' + movimentiLocaliDebug.length +
-                '\nOperazioni del test: ' + test.length +
-                '\nID operazione test: ' +
-                (test.length ? test.map(op => op.operazioneId).join(', ') : 'NON TROVATO') +
-                '\nSyncId test: ' +
-                (test.length ? test.map(op => op.syncId).join(', ') : 'NON TROVATO') +
-                '\nAzione test: ' +
-                (test.length ? test.map(op => op.azione).join(', ') : 'NON TROVATO') +
-                '\nStato test: ' +                
-                (test.length ? test.map(op => op.statoSync).join(', ') : 'NON TROVATO') +
-                '\nBlocco invio automatico: ' +
-                localStorage.getItem('bloccoInvioAutomatico')
-            );
+            operazioni.forEach((op, indice) => {
+                const dati = op.data || {};
+        
+                messaggio +=
+                    'OPERAZIONE ' + (indice + 1) + '\n' +
+                    'ID: ' + (op.operazioneId || '') + '\n' +
+                    'SyncId: ' + (op.syncId || '') + '\n' +
+                    'Azione: ' + (op.azione || '') + '\n' +
+                    'Stato: ' + (op.statoSync || '') + '\n' +
+                    'Ente: ' + (dati.ente || dati.Ente || '') + '\n' +
+                    'Importo: ' + (dati.importo || dati.Importo || '') + '\n\n';
+            });
+        
+            messaggio +=
+                'Blocco invio automatico: ' +
+                localStorage.getItem('bloccoInvioAutomatico');
+        
+            alert(messaggio);
         ">
           Debug Sync
         </button>
