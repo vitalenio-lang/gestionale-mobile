@@ -424,6 +424,34 @@
         ">
           Debug Simulazione
         </button>
+        <button type="button" onclick="
+           const operazioniPulizia = JSON.parse(
+                localStorage.getItem('operazioniPendenti') || '[]'
+            );
+        
+            const idsDaEscludere = [
+                'c7c9cb98-79a1-4b50-83b8-9a96fbe6daf8',
+                '356e8bf5-805c-488f-b9d2-6eb2aa410906'
+            ];
+        
+            const daEscludere = operazioniPulizia.filter(op =>
+                idsDaEscludere.includes(op.operazioneId)
+            );
+        
+            const daConservare = operazioniPulizia.filter(op =>
+                !idsDaEscludere.includes(op.operazioneId)
+            );
+        
+            alert(
+                'SIMULAZIONE PULIZIA' +
+                '\nOperazioni totali: ' + operazioniPulizia.length +
+                '\nDa escludere: ' + daEscludere.length +
+                '\nDa conservare: ' + daConservare.length +
+                '\n\nNESSUNA MODIFICA EFFETTUATA'
+            );
+        ">
+          Debug Pulizia Locale
+        </button>
         <button onclick="avviaPuliziaProtetta(true).catch(err => console.error('DEBUG PULIZIA:', err))">
           Debug Pulizia
         </button>
