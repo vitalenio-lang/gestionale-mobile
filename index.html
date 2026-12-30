@@ -426,33 +426,27 @@ console.log(
           Debug Sync
         </button>
         <button type="button" onclick="
-            (() => {
-                const movimenti = JSON.parse(
-                    localStorage.getItem('movimentiPendenti') || '[]'
-                );
+            if (!confirm(
+                'Confermi la rimozione definitiva del movimento locale INPS da 1 euro?'
+            )) return;
         
-                const syncIdDaEscludere = 'mob_1798309067274';
-        
-                const daEscludere = movimenti.filter(m =>
-                    m.syncId === syncIdDaEscludere &&
-                    m.ente === 'INPS' &&
-                    Number(m.importo) === 1
-                );
-        
-                const daConservare = movimenti.filter(m =>
-                    m.syncId !== syncIdDaEscludere
-                );
+            try {
+                const risultato = rimuoviMovimentoTestINPS();
         
                 alert(
-                    'SIMULAZIONE RIMOZIONE INPS' +
-                    '\nMovimenti totali: ' + movimenti.length +
-                    '\nDa escludere: ' + daEscludere.length +
-                    '\nDa conservare: ' + daConservare.length +
-                    '\n\nNESSUNA MODIFICA EFFETTUATA'
+                    'RIMOZIONE COMPLETATA' +
+                    '\nMovimento rimosso: ' + risultato.rimosso +
+                    '\nMovimenti locali rimanenti: ' +
+                    risultato.movimentiRimanenti
                 );
-            })();
+        
+                this.disabled = true;
+        
+            } catch (err) {
+                alert('ERRORE RIMOZIONE: ' + err.message);
+            }
         ">
-          Test Rimozione INPS
+          Rimuovi Test INPS
         </button>
         <button type="button" onclick="
             const verificaBlocco = verificaSbloccoIniziale();
@@ -1897,6 +1891,69 @@ console.log(
       }
     }
 
+    function rimuoviMovimentoTestINPS() {
+
+      const syncIdDaRimuovere = "mob_1798309067274";
+
+      if (!caricamentoOperazioniValido) {
+        throw new Error(
+          "Dati locali non validi. Rimozione bloccata."
+        );
+      }
+
+      // Nessuna operazione pendente deve essere presente.
+      if (operazioniPendenti.length !== 0) {
+        throw new Error(
+          "Operazioni pendenti presenti. Rimozione bloccata."
+        );
+      }
+
+      // Identifica esattamente il movimento di test.
+      const trovati = movimentiPendenti.filter(m =>
+        m.syncId === syncIdDaRimuovere &&
+        m.ente === "INPS" &&
+        Number(m.importo) === 1
+      );
+
+      if (trovati.length !== 1) {
+        throw new Error(
+          "Movimento INPS non identificato in modo univoco."
+        );
+      }
+
+      // Conserva l'array originale in memoria.
+      const movimentiOriginali = movimentiPendenti;
+
+      try {
+
+        // Esclude soltanto il movimento identificato.
+        movimentiPendenti = movimentiPendenti.filter(
+          m => m.syncId !== syncIdDaRimuovere
+        );
+
+        if (!salvaDatiLocali()) {
+          throw new Error(
+            "Salvataggio locale non riuscito."
+          );
+        }
+
+        ricostruisciMovimenti();
+        aggiornaListaMovimenti();
+        aggiornaHome();
+
+        return {
+          rimosso: true,
+          movimentiRimanenti: movimentiPendenti.length
+        };
+
+      } catch (err) {
+
+        // Ripristina l'array originale in memoria.
+        movimentiPendenti = movimentiOriginali;
+
+        throw err;
+      }
+    }
 
     function salvaDatiLocali() {
 
