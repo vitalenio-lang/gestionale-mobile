@@ -3579,16 +3579,36 @@ console.log(
         return;
       }
 
-      // Consuma la richiesta in attesa.
+      // Consuma temporaneamente la richiesta.
       salvataggioAutomaticoInAttesa = false;
 
-      // Per ora esegue soltanto una simulazione.
-      avviaSalvataggioProtetto(true).catch(err => {
-        console.error(
-          "Errore recupero automatico OneDrive:",
-          err
-        );
-      });
+      // Recupero ancora in simulazione.
+      avviaSalvataggioProtetto(true)
+        .then(r => {
+
+          if (
+            !r ||
+            r.simulazione !== true
+          ) {
+            salvataggioAutomaticoInAttesa = true;
+
+            console.warn(
+              "Recupero automatico non confermato."
+            );
+          }
+
+        })
+        .catch(err => {
+
+          // Conserva la richiesta per una verifica successiva.
+          salvataggioAutomaticoInAttesa = true;
+
+          console.error(
+            "Errore recupero automatico OneDrive:",
+            err
+          );
+
+        });
     }
 
     async function avviaSalvataggioProtetto(simulazione = true) {
