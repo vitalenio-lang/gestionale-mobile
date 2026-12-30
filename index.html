@@ -1962,13 +1962,11 @@ console.log(
       // La scrittura reale rimane disabilitata.
       // La simulazione non modifica sync.json.
 
-      avviaSalvataggioProtetto(true).catch(err => {
-
+      avviaSalvataggioProtetto(false).catch(err => {
         console.error(
-          "Errore simulazione automatica OneDrive:",
+          "Errore invio automatico OneDrive:",
           err
         );
-
       });
 
     }
