@@ -307,7 +307,7 @@
         color: #888;
         padding: 5px 0;
     ">
-      Versione PWA: 1.0.6
+      Versione PWA: 1.0.7
     </div>
 
     <div class="container">
@@ -2555,6 +2555,9 @@ console.log(
 
       const PULIZIA_REALE_ABILITATA = true; // Impostare a true per consentire la pulizia reale.
 
+      // Indica se la scrittura remota della pulizia è stata avviata.
+      let scritturaPuliziaIniziata = false;
+
       if (!simulazione && !PULIZIA_REALE_ABILITATA) {
 
         throw new Error(
@@ -2811,6 +2814,9 @@ console.log(
         // 10. SALVATAGGIO CON ETAG
         // =========================================
 
+        // Da questo punto l'esito remoto potrebbe essere incerto.
+        scritturaPuliziaIniziata = true;
+
         const rispostaSalvataggio = await fetch(
           percorsoContenuto,
           {
@@ -2883,6 +2889,9 @@ console.log(
         // 13. PULIZIA VERIFICATA
         // =========================================
 
+        // La verifica remota è stata completata.
+        scritturaPuliziaIniziata = false;
+
         console.log(
           "PULIZIA REMOTA VERIFICATA."
         );
@@ -2895,7 +2904,38 @@ console.log(
           conservati: risultato.daConservare.length
         };
 
+      } catch (err) {
+
+        if (scritturaPuliziaIniziata) {
+
+          // Dopo l'avvio del PUT, l'esito remoto
+          // potrebbe essere incerto.
+          invioAutomaticoBloccato = true;
+
+          try {
+            localStorage.setItem(
+              "bloccoInvioAutomatico",
+              "true"
+            );
+          } catch (erroreBlocco) {
+            console.error(
+              "Errore salvataggio blocco:",
+              erroreBlocco
+            );
+          }
+
+          console.error(
+            "PULIZIA CON ESITO INCERTO: " +
+            "invii automatici bloccati.",
+            err
+          );
+
+        }
+
+        throw err;
+
       } finally {
+
         puliziaInCorso = false;
         operazioneOneDriveInCorso = false;
 
