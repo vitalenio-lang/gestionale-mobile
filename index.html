@@ -396,31 +396,41 @@ console.log(
     dettagliMovimentiPendenti
     );
 
-        
-            let messaggio =
-                'OPERAZIONI PENDENTI: ' + operazioni.length +
-                '\nMOVIMENTI PENDENTI: ' + movimentiLocaliDebug.length +
-                '\n\n';
-        
-            operazioni.forEach((op, indice) => {
-                const dati = op.data || {};
-        
-                messaggio +=
-                    'OPERAZIONE ' + (indice + 1) + '\n' +
-                    'ID: ' + (op.operazioneId || '') + '\n' +
-                    'SyncId: ' + (op.syncId || '') + '\n' +
-                    'Azione: ' + (op.azione || '') + '\n' +
-                    'Stato: ' + (op.statoSync || '') + '\n' +
-                    'Ente: ' + (dati.ente || dati.Ente || '') + '\n' +
-                    'Importo: ' + (dati.importo || dati.Importo || '') + '\n\n';
-            });
-        
-            messaggio +=
-                'Blocco invio automatico: ' +
-                localStorage.getItem('bloccoInvioAutomatico');
-        
-            alert(messaggio);
-        ">
+    alert(
+    " DETTAGLI MOVIMENTI LOCALI\n\n" + dettagliMovimentiPendenti.map(m=>
+          "Movimento: " + m.numero +
+          "\nEnte: " + m.ente +
+          "\nImporto: " + m.importo +
+          "\nSyncId: " + m.syncId +
+          "\nDbId: " + m.dbId
+          ).join("\n\n")
+          );
+
+
+          let messaggio =
+          'OPERAZIONI PENDENTI: ' + operazioni.length +
+          '\nMOVIMENTI PENDENTI: ' + movimentiLocaliDebug.length +
+          '\n\n';
+
+          operazioni.forEach((op, indice) => {
+          const dati = op.data || {};
+
+          messaggio +=
+          'OPERAZIONE ' + (indice + 1) + '\n' +
+          'ID: ' + (op.operazioneId || '') + '\n' +
+          'SyncId: ' + (op.syncId || '') + '\n' +
+          'Azione: ' + (op.azione || '') + '\n' +
+          'Stato: ' + (op.statoSync || '') + '\n' +
+          'Ente: ' + (dati.ente || dati.Ente || '') + '\n' +
+          'Importo: ' + (dati.importo || dati.Importo || '') + '\n\n';
+          });
+
+          messaggio +=
+          'Blocco invio automatico: ' +
+          localStorage.getItem('bloccoInvioAutomatico');
+
+          alert(messaggio);
+          ">
           Debug Sync
         </button>
         <button type="button" onclick="
