@@ -307,7 +307,7 @@
         color: #888;
         padding: 5px 0;
     ">
-      Versione PWA: 1.0.1
+      Versione PWA: 1.0.2
     </div>
 
     <div class="container">
@@ -445,6 +445,27 @@ console.log(
           alert(messaggio);
           ">
           Debug Sync
+        </button>
+        <button type="button" onclick="
+            this.disabled = true;
+        
+            pulisciSyncConfermatoDaOneDrive(true)
+                .then(r => {
+                    alert(
+                        'SIMULAZIONE PULIZIA REMOTA' +
+                        '\nOperazioni da rimuovere: ' + r.rimossi +
+                        '\nOperazioni da conservare: ' + r.conservati +
+                        '\nSalvato: ' + r.salvato
+                    );
+                })
+                .catch(err => {
+                    alert('ERRORE SIMULAZIONE: ' + err.message);
+                })
+                .finally(() => {
+                    this.disabled = false;
+                });
+        ">
+          Simula Pulizia Remota
         </button>
         <button type="button" onclick="
             if (this.disabled) return;
