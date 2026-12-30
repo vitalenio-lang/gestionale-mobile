@@ -307,7 +307,7 @@
         color: #888;
         padding: 5px 0;
     ">
-      Versione PWA: 1.0.7
+      Versione PWA: 1.0.8
     </div>
 
     <div class="container">
@@ -6046,6 +6046,38 @@ console.log(
 
         // In caso di errore non cancelliamo
         // nessuna operazione pendente.
+      }
+
+      // =========================================
+      // SIMULAZIONE PULIZIA AUTOMATICA
+      // =========================================
+
+      try {
+
+        if (
+          !operazioneOneDriveInCorso &&
+          !salvataggioInCorso &&
+          !puliziaInCorso &&
+          !invioAutomaticoBloccato
+        ) {
+
+          const risultatoPulizia =
+            await pulisciSyncConfermatoDaOneDrive(true);
+
+          console.log(
+            "SIMULAZIONE PULIZIA AUTOMATICA:",
+            risultatoPulizia
+          );
+
+        }
+
+      } catch (errorePulizia) {
+
+        console.error(
+          "Errore simulazione pulizia automatica:",
+          errorePulizia
+        );
+
       }
 
       // 4. Ricostruisce i movimenti visualizzati
