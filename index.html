@@ -307,7 +307,7 @@
         color: #888;
         padding: 5px 0;
     ">
-      Versione PWA: 1.0.3
+      Versione PWA: 1.0.4
     </div>
 
     <div class="container">
@@ -466,6 +466,40 @@ console.log(
                 });
         ">
           Simula Pulizia Remota
+        </button>
+        <button type="button" onclick="
+            if (this.disabled) return;
+        
+            if (!confirm(
+                'ATTENZIONE: verranno rimosse da sync.json ' +
+                'le operazioni già confermate.\n' +
+                'Confermi la pulizia reale?'
+            )) return;
+        
+            const pulsantePulizia = this;
+                pulsantePulizia.disabled = true;
+
+        
+            pulisciSyncConfermatoDaOneDrive(false)
+                .then(r => {
+                    alert(
+                        'RISULTATO PULIZIA REMOTA' +
+                        '\nRimossi: ' + r.rimossi +
+                        '\nConservati: ' + r.conservati +
+                        '\nSalvato: ' + r.salvato +
+                        '\nVerificato: ' + r.verificato +
+                        '\nStato: ' + r.stato
+                    );
+                })
+                .catch(err => {
+                    alert(
+                        'ATTENZIONE: esito da verificare.\n' +
+                        err.message +
+                        '\nNon ripetere la pulizia.'
+                    );
+                });
+        ">
+          PULIZIA REALE SYNC
         </button>
         <button type="button" onclick="
             if (this.disabled) return;
@@ -2519,7 +2553,7 @@ console.log(
       // BLOCCO DI SICUREZZA PULIZIA REALE
       // =========================================
 
-      const PULIZIA_REALE_ABILITATA = false;
+      const PULIZIA_REALE_ABILITATA = true; // Impostare a true per consentire la pulizia reale.
 
       if (!simulazione && !PULIZIA_REALE_ABILITATA) {
 
