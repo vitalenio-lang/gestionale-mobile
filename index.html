@@ -397,22 +397,14 @@ console.log(
     );
 
     alert(
-    " DETTAGLI MOVIMENTI LOCALI\n\n" + dettagliMovimentiPendenti.map(m=>
-          "Movimento: " + m.numero +
-          "\nEnte: " + m.ente +
-          "\nImporto: " + m.importo +
-          "\nSyncId: " + m.syncId +
-          "\nDbId: " + m.dbId
-          ).join("\n\n")
-          );
-
-
-          let messaggio =
-          'OPERAZIONI PENDENTI: ' + operazioni.length +
-          '\nMOVIMENTI PENDENTI: ' + movimentiLocaliDebug.length +
-          '\n\n';
-
-          operazioni.forEach((op, indice) => {
+    'DETTAGLI MOVIMENTI LOCALI\n\n' + dettagliMovimentiPendenti.map(m=>
+          ' Movimento: ' + m.numero +
+          ' \nEnte: ' + m.ente +
+          ' \nImporto: ' + m.importo +
+          ' \nSyncId: ' + m.syncId +
+          ' \nDbId: ' + m.dbId
+          ).join(' \n\n') ); let messaggio='OPERAZIONI PENDENTI: ' + operazioni.length + '\nMOVIMENTI PENDENTI: ' +
+          movimentiLocaliDebug.length + '\n\n' ; operazioni.forEach((op, indice)=> {
           const dati = op.data || {};
 
           messaggio +=
