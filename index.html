@@ -283,16 +283,31 @@
 
   <div id="home" class="page active">
     <div class="header">
-      <span onclick="apriMenu()" style="
+      <button type="button" onclick="showPage('movimenti')" aria-label="Apri Movimenti" title="Movimenti" style="
             position: absolute;
             left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: inherit;
             cursor: pointer;
-            font-size: 28px;
-          ">
-        ☰
-      </span>
+            font-size: 25px;
+            padding: 4px;
+        ">
+        📋
+      </button>
 
-      Dicembre 2026
+      <span id="meseAnnoHome"></span>
+    </div>
+
+    <div style="
+        text-align: center;
+        font-size: 11px;
+        color: #888;
+        padding: 5px 0;
+    ">
+      Versione PWA: 1.0.1
     </div>
 
     <div class="container">
@@ -337,14 +352,20 @@
 
   <div id="movimenti" class="page">
     <div class="header">
-      <span onclick="apriMenu()" style="
-            position: absolute;
-            left: 15px;
-            cursor: pointer;
-            font-size: 28px;
+      <button type="button" onclick="showPage('home')" aria-label="Apri Home" title="Home" style="
+              position: absolute;
+              left: 15px;
+              top: 50%;
+              transform: translateY(-50%);
+              background: transparent;
+              border: none;
+              color: inherit;
+              cursor: pointer;
+              font-size: 25px;
+              padding: 4px;
           ">
-        ☰
-      </span>
+        🏠
+      </button>
 
       Movimenti
     </div>
@@ -931,13 +952,17 @@ console.log(
 
     let movimentoInModifica = null;
     let filtroCorrente = "Tutti";
-    let meseVisualizzato = 11;
-    let annoVisualizzato = 2026;
+    const dataCorrente = new Date();
+
+    let meseVisualizzato = dataCorrente.getMonth();
+    let annoVisualizzato = dataCorrente.getFullYear();
 
 
     ricostruisciMovimenti();
     aggiornaListaMovimenti();
     aggiornaHome();
+    aggiornaMeseAnnoHome();
+    aggiornaTitoloMese();
 
     const categoria = document.getElementById("categoria");
 
@@ -981,6 +1006,20 @@ console.log(
     aggiornaEsiti();
 
     function showPage(id) {
+
+      if (id === "home") {
+        aggiornaMeseAnnoHome();
+      }
+
+      if (id === "movimenti") {
+        const oggi = new Date();
+
+        meseVisualizzato = oggi.getMonth();
+        annoVisualizzato = oggi.getFullYear();
+
+        aggiornaTitoloMese();
+        aggiornaListaMovimenti();
+      }
       document
         .querySelectorAll(".page")
         .forEach((p) => p.classList.remove("active"));
@@ -1315,6 +1354,23 @@ console.log(
               `;
 
         return;
+      }
+    }
+
+    function aggiornaMeseAnnoHome() {
+      const oggi = new Date();
+
+      const meseAnno = oggi.toLocaleDateString("it-IT", {
+        month: "long",
+        year: "numeric"
+      });
+
+      const elemento = document.getElementById("meseAnnoHome");
+
+      if (elemento) {
+        elemento.textContent =
+          meseAnno.charAt(0).toUpperCase() +
+          meseAnno.slice(1);
       }
     }
 
