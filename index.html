@@ -425,6 +425,16 @@ console.log(
           ">
           Debug Sync
         </button>
+        alert(
+        'DETTAGLI MOVIMENTI LOCALI\n\n' +
+        dettagliMovimentiPendenti.map(m =>
+        'Movimento: ' + m.numero +
+        ' \nEnte: ' + m.ente +
+        ' \nImporto: ' + m.importo +
+        ' \nSyncId: ' + m.syncId +
+        ' \nDbId: ' + m.dbId
+        ).join(' \n\n')
+        );
         <button type="button" onclick="
             const verificaBlocco = verificaSbloccoIniziale();
         
