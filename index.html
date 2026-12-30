@@ -425,16 +425,35 @@ console.log(
           ">
           Debug Sync
         </button>
-        alert(
-        'DETTAGLI MOVIMENTI LOCALI\n\n' +
-        dettagliMovimentiPendenti.map(m =>
-        'Movimento: ' + m.numero +
-        ' \nEnte: ' + m.ente +
-        ' \nImporto: ' + m.importo +
-        ' \nSyncId: ' + m.syncId +
-        ' \nDbId: ' + m.dbId
-        ).join(' \n\n')
-        );
+        <button type="button" onclick="
+            (() => {
+                const movimenti = JSON.parse(
+                    localStorage.getItem('movimentiPendenti') || '[]'
+                );
+        
+                const syncIdDaEscludere = 'mob_1798309067274';
+        
+                const daEscludere = movimenti.filter(m =>
+                    m.syncId === syncIdDaEscludere &&
+                    m.ente === 'INPS' &&
+                    Number(m.importo) === 1
+                );
+        
+                const daConservare = movimenti.filter(m =>
+                    m.syncId !== syncIdDaEscludere
+                );
+        
+                alert(
+                    'SIMULAZIONE RIMOZIONE INPS' +
+                    '\nMovimenti totali: ' + movimenti.length +
+                    '\nDa escludere: ' + daEscludere.length +
+                    '\nDa conservare: ' + daConservare.length +
+                    '\n\nNESSUNA MODIFICA EFFETTUATA'
+                );
+            })();
+        ">
+          Test Rimozione INPS
+        </button>
         <button type="button" onclick="
             const verificaBlocco = verificaSbloccoIniziale();
         
