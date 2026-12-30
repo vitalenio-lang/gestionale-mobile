@@ -307,7 +307,7 @@
         color: #888;
         padding: 5px 0;
     ">
-      Versione PWA: 1.0.4
+      Versione PWA: 1.0.5
     </div>
 
     <div class="container">
@@ -3727,26 +3727,31 @@ console.log(
       // Consuma temporaneamente la richiesta.
       salvataggioAutomaticoInAttesa = false;
 
-      // Recupero ancora in simulazione.
-      avviaSalvataggioProtetto(true)
+      // Recupero reale protetto delle operazioni in attesa.
+      avviaSalvataggioProtetto(false)
         .then(r => {
 
           if (
             !r ||
-            r.simulazione !== true
+            r.salvato !== true ||
+            r.stato !== "VERIFICATO" ||
+            r.verificaCompletata !== true
           ) {
             salvataggioAutomaticoInAttesa = true;
 
             console.warn(
-              "Recupero automatico non confermato."
+              "Recupero automatico non verificato."
             );
           }
 
         })
         .catch(err => {
 
-          // Conserva la richiesta per una verifica successiva.
-          salvataggioAutomaticoInAttesa = true;
+          // Non ripetere automaticamente un invio
+          // il cui esito remoto potrebbe essere incerto.
+          if (!invioAutomaticoBloccato) {
+            salvataggioAutomaticoInAttesa = true;
+          }
 
           console.error(
             "Errore recupero automatico OneDrive:",
