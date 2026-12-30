@@ -422,6 +422,25 @@
           Debug Blocco Invio
         </button>
         <button type="button" onclick="
+            sbloccaInvioIniziale(true)
+                .then(r => {
+                    alert(
+                        'SIMULAZIONE SBLOCCO' +
+                        '\nStato: ' + r.stato +
+                        '\nOperazioni: ' + r.operazioni +
+                        '\nSbloccato: ' + r.sbloccato
+                    );
+                })
+                .catch(err => {
+                    alert(
+                        'ERRORE SIMULAZIONE SBLOCCO: ' +
+                        err.message
+                    );
+                });
+        ">
+          Test Sblocco Iniziale
+        </button>
+        <button type="button" onclick="
             avviaSalvataggioProtetto(true)
                 .then(r => {
                     alert(
@@ -3889,6 +3908,79 @@
       };
     }
 
+    async function sbloccaInvioIniziale(simulazione = true) {
+
+      // 1. Verifica lo stato persistente
+      const stato = verificaSbloccoIniziale();
+
+      if (
+        stato.motivo !== "STATO_INIZIALE_DA_VERIFICARE"
+      ) {
+        throw new Error(
+          "Sblocco non consentito: " + stato.motivo
+        );
+      }
+
+      // 2. Blocca verifiche durante altre operazioni
+      if (salvataggioInCorso || operazioneOneDriveInCorso) {
+        throw new Error(
+          "Operazione OneDrive già in corso."
+        );
+      }
+
+      // 3. Verifica il contenuto remoto e locale
+      const preparazione =
+        await preparaSalvataggioSyncProtetto();
+
+      if (
+        preparazione.remote !== 0 ||
+        preparazione.locali !== 4 ||
+        preparazione.unite !== 4 ||
+        preparazione.riconciliate !== 0 ||
+        preparazione.daConservare !== 4
+      ) {
+        throw new Error(
+          "Stato sincronizzazione inatteso. " +
+          "Sblocco annullato."
+        );
+      }
+
+      // 4. Ricontrolla lo stato dopo le operazioni asincrone
+      if (
+        localStorage.getItem("bloccoInvioAutomatico") !== null ||
+        salvataggioInCorso ||
+        operazioneOneDriveInCorso
+      ) {
+        throw new Error(
+          "Stato del blocco modificato. Sblocco annullato."
+        );
+      }
+
+      // 5. Simulazione
+      if (simulazione) {
+        return {
+          simulazione: true,
+          sbloccato: false,
+          operazioni: preparazione.daConservare,
+          stato: "VERIFICA_SUPERATA"
+        };
+      }
+
+      // 6. Sblocco iniziale
+      localStorage.setItem(
+        "bloccoInvioAutomatico",
+        "false"
+      );
+
+      invioAutomaticoBloccato = false;
+
+      return {
+        simulazione: false,
+        sbloccato: true,
+        operazioni: preparazione.daConservare,
+        stato: "SBLOCCATO"
+      };
+    }
 
     async function avviaSalvataggioProtetto(simulazione = true) {
 
