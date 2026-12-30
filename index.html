@@ -1572,6 +1572,20 @@ console.log(
           );
         }
 
+        // Verifica lo stato dell'operazione.
+        // L'assenza dello stato rimane ammessa
+        // per compatibilità con i dati precedenti.
+        if (
+          op.statoSync !== undefined &&
+          op.statoSync !== null &&
+          !["LOCALE", "INVIATA", "CONFERMATA"].includes(op.statoSync)
+        ) {
+          throw new Error(
+            "Stato sincronizzazione non valido: " +
+            op.statoSync
+          );
+        }
+
         const precedente =
           identificativi.get(op.operazioneId);
 
