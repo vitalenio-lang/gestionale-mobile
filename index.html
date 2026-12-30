@@ -381,6 +381,21 @@
             const movimentiLocaliDebug = JSON.parse(
                 localStorage.getItem('movimentiPendenti') || '[]'
             );
+
+            const dettagliMovimentiPendenti =
+    movimentiLocaliDebug.map((m, i) => ({
+        numero: i + 1,
+        ente: m.ente ?? m.Ente,
+        importo: m.importo ?? m.Importo,
+        syncId: m.syncId ?? m.SyncId,
+        dbId: m.dbId ?? m.DbId
+    }));
+
+console.log(
+    'DETTAGLI MOVIMENTI PENDENTI:',
+    dettagliMovimentiPendenti
+    );
+
         
             let messaggio =
                 'OPERAZIONI PENDENTI: ' + operazioni.length +
