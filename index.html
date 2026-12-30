@@ -307,7 +307,7 @@
         color: #888;
         padding: 5px 0;
     ">
-      Versione PWA: 1.0.2
+      Versione PWA: 1.0.3
     </div>
 
     <div class="container">
@@ -2530,319 +2530,341 @@ console.log(
 
       }
 
-      // =========================================
-      // 1. INIZIALIZZAZIONE MICROSOFT
-      // =========================================
-
-      await inizializzazioneMsal;
-
-      const accounts = msalInstance.getAllAccounts();
-
-      if (accounts.length !== 1) {
+      // Impedisce la pulizia durante un'altra operazione OneDrive.
+      if (
+        operazioneOneDriveInCorso ||
+        salvataggioInCorso ||
+        puliziaInCorso
+      ) {
         throw new Error(
-          "È necessario un solo account Microsoft autenticato."
+          "Operazione OneDrive già in corso. " +
+          "Pulizia annullata."
         );
       }
 
-      const account = accounts[0];
+      // Riserva l'accesso a OneDrive durante la pulizia.
+      operazioneOneDriveInCorso = true;
+      puliziaInCorso = true;
 
-      const tokenResponse =
-        await msalInstance.acquireTokenSilent({
-          account: account,
-          scopes: [
-            "User.Read",
-            "Files.ReadWrite"
-          ]
-        });
+      try {
 
-      const token = tokenResponse.accessToken;
+        // =========================================
+        // 1. INIZIALIZZAZIONE MICROSOFT
+        // =========================================
 
-      const base =
-        "https://" + "graph.microsoft.com/v1.0";
+        await inizializzazioneMsal;
 
-      const percorso = base +
-        "/me/drive/root:/DATABASE/GestioneSpese/Sync/sync.json";
+        const accounts = msalInstance.getAllAccounts();
 
-      const headers = {
-        Authorization: "Bearer " + token
-      };
+        if (accounts.length !== 1) {
+          throw new Error(
+            "È necessario un solo account Microsoft autenticato."
+          );
+        }
 
-      // =========================================
-      // 2. LETTURA METADATI
-      // =========================================
+        const account = accounts[0];
 
-      const rispostaInfo = await fetch(percorso, {
-        headers: headers,
-        cache: "no-store"
-      });
+        const tokenResponse =
+          await msalInstance.acquireTokenSilent({
+            account: account,
+            scopes: [
+              "User.Read",
+              "Files.ReadWrite"
+            ]
+          });
 
-      if (!rispostaInfo.ok) {
-        throw new Error(
-          "Errore lettura metadati: " +
-          rispostaInfo.status
-        );
-      }
+        const token = tokenResponse.accessToken;
 
-      const info = await rispostaInfo.json();
+        const base =
+          "https://" + "graph.microsoft.com/v1.0";
 
-      if (!info.id || !info.eTag) {
-        throw new Error(
-          "ID o eTag di sync.json mancante."
-        );
-      }
+        const percorso = base +
+          "/me/drive/root:/DATABASE/GestioneSpese/Sync/sync.json";
 
-      const percorsoContenuto = base +
-        "/me/drive/items/" +
-        encodeURIComponent(info.id) +
-        "/content";
+        const headers = {
+          Authorization: "Bearer " + token
+        };
 
-      // =========================================
-      // 3. LETTURA SYNC.JSON
-      // =========================================
+        // =========================================
+        // 2. LETTURA METADATI
+        // =========================================
 
-      const rispostaSync = await fetch(
-        percorsoContenuto,
-        {
+        const rispostaInfo = await fetch(percorso, {
           headers: headers,
           cache: "no-store"
+        });
+
+        if (!rispostaInfo.ok) {
+          throw new Error(
+            "Errore lettura metadati: " +
+            rispostaInfo.status
+          );
         }
-      );
 
-      if (!rispostaSync.ok) {
-        throw new Error(
-          "Errore lettura sync.json: " +
-          rispostaSync.status
-        );
-      }
+        const info = await rispostaInfo.json();
 
-      const syncJson = await rispostaSync.json();
+        if (!info.id || !info.eTag) {
+          throw new Error(
+            "ID o eTag di sync.json mancante."
+          );
+        }
 
-      const operazioni =
-        syncJson.operazioni ?? syncJson.Operazioni;
+        const percorsoContenuto = base +
+          "/me/drive/items/" +
+          encodeURIComponent(info.id) +
+          "/content";
 
-      if (!Array.isArray(operazioni)) {
-        throw new Error(
-          "Elenco operazioni non valido."
-        );
-      }
+        // =========================================
+        // 3. LETTURA SYNC.JSON
+        // =========================================
 
-      // =========================================
-      // 4. LETTURA CONFERME
-      // =========================================
-
-      const conferme =
-        await caricaConfermeDaOneDrive(account);
-
-      // =========================================
-      // 5. CALCOLO OPERAZIONI
-      // =========================================
-
-      // Legge i movimenti esportati dal desktop.
-      const database =
-        await caricaMovimentiDaOneDrive(account);
-
-      // Verifica conferme e risultati nel database.
-      const riconciliazione =
-        calcolaOperazioniRiconciliate(
-          operazioni,
-          conferme,
-          database
+        const rispostaSync = await fetch(
+          percorsoContenuto,
+          {
+            headers: headers,
+            cache: "no-store"
+          }
         );
 
-      // Mantiene la struttura utilizzata
-      // dal resto della funzione.
-      const risultato = {
-        daRimuovere: riconciliazione.riconciliate,
-        daConservare: riconciliazione.nonRiconciliate
-      };
+        if (!rispostaSync.ok) {
+          throw new Error(
+            "Errore lettura sync.json: " +
+            rispostaSync.status
+          );
+        }
 
+        const syncJson = await rispostaSync.json();
 
-      console.log(
-        "OPERAZIONI TOTALI:",
-        operazioni.length
-      );
+        const operazioni =
+          syncJson.operazioni ?? syncJson.Operazioni;
 
-      console.log(
-        "OPERAZIONI DA RIMUOVERE:",
-        risultato.daRimuovere.length
-      );
+        if (!Array.isArray(operazioni)) {
+          throw new Error(
+            "Elenco operazioni non valido."
+          );
+        }
 
-      console.log(
-        "OPERAZIONI DA CONSERVARE:",
-        risultato.daConservare.length
-      );
+        // =========================================
+        // 4. LETTURA CONFERME
+        // =========================================
 
-      // =========================================
-      // 6. NESSUNA OPERAZIONE DA ELIMINARE
-      // =========================================
+        const conferme =
+          await caricaConfermeDaOneDrive(account);
 
-      if (risultato.daRimuovere.length === 0) {
+        // =========================================
+        // 5. CALCOLO OPERAZIONI
+        // =========================================
 
-        console.log(
-          "Nessuna pulizia necessaria."
-        );
+        // Legge i movimenti esportati dal desktop.
+        const database =
+          await caricaMovimentiDaOneDrive(account);
 
-        return {
-          salvato: false,
-          rimossi: 0,
-          conservati: risultato.daConservare.length
+        // Verifica conferme e risultati nel database.
+        const riconciliazione =
+          calcolaOperazioniRiconciliate(
+            operazioni,
+            conferme,
+            database
+          );
+
+        // Mantiene la struttura utilizzata
+        // dal resto della funzione.
+        const risultato = {
+          daRimuovere: riconciliazione.riconciliate,
+          daConservare: riconciliazione.nonRiconciliate
         };
-      }
 
-      // =========================================
-      // 7. MODALITÀ SIMULAZIONE
-      // =========================================
-
-      if (simulazione) {
 
         console.log(
-          "SIMULAZIONE: nessun file modificato."
+          "OPERAZIONI TOTALI:",
+          operazioni.length
+        );
+
+        console.log(
+          "OPERAZIONI DA RIMUOVERE:",
+          risultato.daRimuovere.length
+        );
+
+        console.log(
+          "OPERAZIONI DA CONSERVARE:",
+          risultato.daConservare.length
+        );
+
+        // =========================================
+        // 6. NESSUNA OPERAZIONE DA ELIMINARE
+        // =========================================
+
+        if (risultato.daRimuovere.length === 0) {
+
+          console.log(
+            "Nessuna pulizia necessaria."
+          );
+
+          return {
+            salvato: false,
+            rimossi: 0,
+            conservati: risultato.daConservare.length
+          };
+        }
+
+        // =========================================
+        // 7. MODALITÀ SIMULAZIONE
+        // =========================================
+
+        if (simulazione) {
+
+          console.log(
+            "SIMULAZIONE: nessun file modificato."
+          );
+
+          return {
+            salvato: false,
+            simulazione: true,
+            rimossi: risultato.daRimuovere.length,
+            conservati: risultato.daConservare.length
+          };
+        }
+
+        // =========================================
+        // 8. NUOVA VERIFICA ETAG
+        // =========================================
+
+        const rispostaVerifica = await fetch(
+          percorso,
+          {
+            headers: headers,
+            cache: "no-store"
+          }
+        );
+
+        if (!rispostaVerifica.ok) {
+          throw new Error(
+            "Errore verifica eTag: " +
+            rispostaVerifica.status
+          );
+        }
+
+        const infoAggiornate =
+          await rispostaVerifica.json();
+
+        if (
+          infoAggiornate.id !== info.id ||
+          infoAggiornate.eTag !== info.eTag
+        ) {
+
+          throw new Error(
+            "sync.json è stato modificato durante la lettura. " +
+            "Pulizia annullata."
+          );
+        }
+
+        // =========================================
+        // 9. PREPARAZIONE FILE AGGIORNATO
+        // =========================================
+
+        const syncAggiornato = {
+          ...syncJson,
+          versione: syncJson.versione ?? syncJson.Versione ?? 1,
+          ultimaModifica: new Date().toISOString(),
+          operazioni: risultato.daConservare
+        };
+
+        delete syncAggiornato.Operazioni;
+        delete syncAggiornato.Versione;
+        delete syncAggiornato.UltimaModifica;
+
+        // =========================================
+        // 10. SALVATAGGIO CON ETAG
+        // =========================================
+
+        const rispostaSalvataggio = await fetch(
+          percorsoContenuto,
+          {
+            method: "PUT",
+
+            headers: {
+              Authorization: "Bearer " + token,
+              "Content-Type": "text/plain",
+              "If-Match": info.eTag
+            },
+
+            body: JSON.stringify(
+              syncAggiornato,
+              null,
+              2
+            )
+          }
+        );
+
+        if (rispostaSalvataggio.status === 412) {
+
+          throw new Error(
+            "Conflitto eTag: sync.json modificato. " +
+            "Pulizia annullata."
+          );
+        }
+
+        if (!rispostaSalvataggio.ok) {
+
+          throw new Error(
+            "Salvataggio non confermato. HTTP: " +
+            rispostaSalvataggio.status +
+            ". Verificare il file prima di riprovare."
+          );
+        }
+
+        // =========================================
+        // 11. VERIFICA DEL CONTENUTO REMOTO
+        // =========================================
+
+        // Dopo il PUT rilegge sync.json e confronta
+        // il contenuto remoto con quello previsto.
+
+        const verifica =
+          await verificaEsitoIncertoSuOneDrive(
+            info.id,
+            syncAggiornato
+          );
+
+        // =========================================
+        // 12. CONTROLLO DEL RISULTATO
+        // =========================================
+
+        if (
+          verifica.stato !== "CONTENUTO_CORRISPONDENTE" ||
+          verifica.contenutoCorrispondente !== true ||
+          verifica.controlloOperazioniSuperato !== true ||
+          verifica.verificaCompletata !== true
+        ) {
+
+          throw new Error(
+            "ESITO_INCERTO: la pulizia remota non è " +
+            "stata verificata. Non ripetere " +
+            "automaticamente l'operazione."
+          );
+
+        }
+
+        // =========================================
+        // 13. PULIZIA VERIFICATA
+        // =========================================
+
+        console.log(
+          "PULIZIA REMOTA VERIFICATA."
         );
 
         return {
-          salvato: false,
-          simulazione: true,
+          salvato: true,
+          verificato: true,
+          stato: "VERIFICATO",
           rimossi: risultato.daRimuovere.length,
           conservati: risultato.daConservare.length
         };
+
+      } finally {
+        puliziaInCorso = false;
+        operazioneOneDriveInCorso = false;
       }
-
-      // =========================================
-      // 8. NUOVA VERIFICA ETAG
-      // =========================================
-
-      const rispostaVerifica = await fetch(
-        percorso,
-        {
-          headers: headers,
-          cache: "no-store"
-        }
-      );
-
-      if (!rispostaVerifica.ok) {
-        throw new Error(
-          "Errore verifica eTag: " +
-          rispostaVerifica.status
-        );
-      }
-
-      const infoAggiornate =
-        await rispostaVerifica.json();
-
-      if (
-        infoAggiornate.id !== info.id ||
-        infoAggiornate.eTag !== info.eTag
-      ) {
-
-        throw new Error(
-          "sync.json è stato modificato durante la lettura. " +
-          "Pulizia annullata."
-        );
-      }
-
-      // =========================================
-      // 9. PREPARAZIONE FILE AGGIORNATO
-      // =========================================
-
-      const syncAggiornato = {
-        ...syncJson,
-        versione: syncJson.versione ?? syncJson.Versione ?? 1,
-        ultimaModifica: new Date().toISOString(),
-        operazioni: risultato.daConservare
-      };
-
-      delete syncAggiornato.Operazioni;
-      delete syncAggiornato.Versione;
-      delete syncAggiornato.UltimaModifica;
-
-      // =========================================
-      // 10. SALVATAGGIO CON ETAG
-      // =========================================
-
-      const rispostaSalvataggio = await fetch(
-        percorsoContenuto,
-        {
-          method: "PUT",
-
-          headers: {
-            Authorization: "Bearer " + token,
-            "Content-Type": "text/plain",
-            "If-Match": info.eTag
-          },
-
-          body: JSON.stringify(
-            syncAggiornato,
-            null,
-            2
-          )
-        }
-      );
-
-      if (rispostaSalvataggio.status === 412) {
-
-        throw new Error(
-          "Conflitto eTag: sync.json modificato. " +
-          "Pulizia annullata."
-        );
-      }
-
-      if (!rispostaSalvataggio.ok) {
-
-        throw new Error(
-          "Salvataggio non confermato. HTTP: " +
-          rispostaSalvataggio.status +
-          ". Verificare il file prima di riprovare."
-        );
-      }
-
-      // =========================================
-      // 11. VERIFICA DEL CONTENUTO REMOTO
-      // =========================================
-
-      // Dopo il PUT rilegge sync.json e confronta
-      // il contenuto remoto con quello previsto.
-
-      const verifica =
-        await verificaEsitoIncertoSuOneDrive(
-          info.id,
-          syncAggiornato
-        );
-
-      // =========================================
-      // 12. CONTROLLO DEL RISULTATO
-      // =========================================
-
-      if (
-        verifica.stato !== "CONTENUTO_CORRISPONDENTE" ||
-        verifica.contenutoCorrispondente !== true ||
-        verifica.controlloOperazioniSuperato !== true ||
-        verifica.verificaCompletata !== true
-      ) {
-
-        throw new Error(
-          "ESITO_INCERTO: la pulizia remota non è " +
-          "stata verificata. Non ripetere " +
-          "automaticamente l'operazione."
-        );
-
-      }
-
-      // =========================================
-      // 13. PULIZIA VERIFICATA
-      // =========================================
-
-      console.log(
-        "PULIZIA REMOTA VERIFICATA."
-      );
-
-      return {
-        salvato: true,
-        verificato: true,
-        stato: "VERIFICATO",
-        rimossi: risultato.daRimuovere.length,
-        conservati: risultato.daConservare.length
-      };
-
     }
 
     function unisciOperazioniSync(
