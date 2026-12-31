@@ -653,8 +653,55 @@ console.log(
         <label>Note</label>
         <textarea id="note"></textarea>
       </div>
+      <div id="messaggioSegno" style="
+               display:none;
+               text-align:center;
+               margin:15px 0 8px;
+               color:#2f6ea5;
+               font-size:14px;
+           ">
+        Click su SALVA per selezionare il segno
+      </div>
 
       <button id="btnSalva" class="btn">SALVA</button>
+
+      <div id="popupSegno" style="
+          display:none;
+          position:fixed;
+          inset:0;
+          background:rgba(0,0,0,0.5);
+          z-index:10000;
+          align-items:center;
+          justify-content:center;
+          padding:20px;
+      ">
+        <div style="
+              background:white;
+              padding:25px;
+              border-radius:15px;
+              width:100%;
+              max-width:350px;
+              text-align:center;
+          ">
+          <h3>Seleziona il segno</h3>
+
+          <p style="margin:15px 0;">
+            Questo movimento è positivo o negativo?
+          </p>
+
+          <button type="button" id="btnSegnoPositivo" class="btn" style="background:#06a54d;">
+            Positivo (+)
+          </button>
+
+          <button type="button" id="btnSegnoNegativo" class="btn" style="background:#d13438; margin-top:10px;">
+            Negativo (-)
+          </button>
+
+          <button type="button" id="btnAnnullaSegno" class="btn" style="background:#777; margin-top:15px;">
+            ANNULLA
+          </button>
+        </div>
+      </div>
 
       <button id="btnElimina" class="btn" style="margin-top: 10px; background: #d13438">
         ELIMINA
@@ -1107,6 +1154,7 @@ console.log(
     function nuovoMovimento() {
       movimentoInModifica = null;
       // Azzera la scelta del segno per i nuovi movimenti.
+      confermaSegnoDaPopup = false;
       document.querySelectorAll(
         'input[name="segnoMovimento"]'
       ).forEach(radio => {
@@ -1179,15 +1227,63 @@ console.log(
       const contenitore =
         document.getElementById("sceltaSegno");
 
+      const messaggio =
+        document.getElementById("messaggioSegno");
+
       if (tipoMovimento.value === "Gestione Separata") {
-        contenitore.style.display = "block";
+        contenitore.style.display = "none";
+        messaggio.style.display = "block";
       } else {
         contenitore.style.display = "none";
+        messaggio.style.display = "none";
       }
     }
 
+    let confermaSegnoDaPopup = false;
+
     tipoMovimento.addEventListener("change", aggiornaSceltaSegno);
     aggiornaSceltaSegno();
+
+    document
+      .getElementById("btnAnnullaSegno")
+      .addEventListener("click", function () {
+        confermaSegnoDaPopup = false;
+        document.getElementById("popupSegno").style.display = "none";
+      });
+
+    document
+      .getElementById("btnSegnoPositivo")
+      .addEventListener("click", function () {
+
+        const radio = document.querySelector(
+          'input[name="segnoMovimento"][value="+"]'
+        );
+
+        radio.checked = true;
+
+        confermaSegnoDaPopup = true;
+
+        document.getElementById("popupSegno").style.display = "none";
+
+        document.getElementById("btnSalva").click();
+      });
+
+    document
+      .getElementById("btnSegnoNegativo")
+      .addEventListener("click", function () {
+
+        const radio = document.querySelector(
+          'input[name="segnoMovimento"][value="-"]'
+        );
+
+        radio.checked = true;
+
+        confermaSegnoDaPopup = true;
+
+        document.getElementById("popupSegno").style.display = "none";
+
+        document.getElementById("btnSalva").click();
+      });
 
     categoria.addEventListener("change", aggiornaEnti);
 
@@ -1219,14 +1315,14 @@ console.log(
 
         if (
           tipoSelezionato === "Gestione Separata" &&
-          !segnoSelezionato
+          !confermaSegnoDaPopup
         ) {
-          alert(
-            "Seleziona Positivo (+) oppure Negativo (-) " +
-            "per il movimento di Gestione Separata."
-          );
+          document.getElementById("popupSegno").style.display = "flex";
           return;
         }
+
+        confermaSegnoDaPopup = false;
+
 
         const importoInserito = Math.abs(
           Number(document.getElementById("importo").value)
@@ -1522,6 +1618,8 @@ console.log(
     }
 
     function apriMovimento(id) {
+
+      confermaSegnoDaPopup = false;
 
       movimentoInModifica = id;
 
