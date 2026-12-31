@@ -2532,9 +2532,21 @@ console.log(
           .reduce((tot, m) => tot + Number(m.importo || 0), 0)
       );
 
-      const totaleDaPagare = movimenti
-        .filter(m => m.esito === "Da Pagare")
-        .reduce((tot, m) => tot + Number(m.importo || 0), 0);
+      const totaleDaPagare = Math.abs(
+        movimenti
+          .filter(m => {
+            if (m.tipo !== "Uscita") return false;
+            if (m.esito !== "Da Pagare") return false;
+
+            const data = new Date(m.dataCompetenza);
+
+            return (
+              data.getMonth() === meseCorrente &&
+              data.getFullYear() === annoCorrente
+            );
+          })
+          .reduce((tot, m) => tot + Number(m.importo || 0), 0)
+      );
 
       const saldoBuddy = movimenti
         .filter(m =>
