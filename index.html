@@ -2555,6 +2555,13 @@ console.log(
 
       const PULIZIA_REALE_ABILITATA = true; // Impostare a true per consentire la pulizia reale.
 
+      // Blocca la pulizia reale se gli invii automatici sono disabilitati.
+      if (!simulazione && invioAutomaticoBloccato) {
+        throw new Error(
+          "Pulizia reale impedita: invio automatico bloccato."
+        );
+      }
+
       // Indica se la scrittura remota della pulizia è stata avviata.
       let scritturaPuliziaIniziata = false;
 
@@ -6006,131 +6013,152 @@ console.log(
       };
     }
 
+    let applicazioneMovimentiInCorso = false;
+
     async function applicaMovimentiOneDrive(account) {
 
-      const statoUtente =
-        document.getElementById("utenteMicrosoft");
-
-      statoUtente.innerText =
-        "Caricamento movimenti...";
-
-      // 1. Legge i movimenti dal database
-      const dati =
-        await caricaMovimentiDaOneDrive(account);
-
-      movimentiDatabase = dati;
-
-      // 2. Legge le conferme dal desktop
-      let numeroRiconciliati = {
-        insert: 0,
-        update: 0,
-        delete: 0
-      };
-
-
-      try {
-
-        const conferme =
-          await caricaConfermeDaOneDrive(account);
-
-        // 3. Riconcilia solamente gli INSERT confermati
-        numeroRiconciliati =
-          riconciliaOperazioniConfermate(conferme);
-
-      } catch (err) {
-
-        console.error(
-          "Errore lettura conferme:",
-          err
+      if (applicazioneMovimentiInCorso) {
+        console.warn(
+          "Caricamento OneDrive già in corso."
         );
-
-        // In caso di errore non cancelliamo
-        // nessuna operazione pendente.
+        return;
       }
 
-      // =========================================
-      // SIMULAZIONE PULIZIA AUTOMATICA
-      // =========================================
-
-      console.log("DIAGNOSTICA PULIZIA AUTOMATICA:", {
-        operazioneOneDriveInCorso,
-        salvataggioInCorso,
-        puliziaInCorso,
-        invioAutomaticoBloccato
-      });
+      applicazioneMovimentiInCorso = true;
 
       try {
 
-        if (
-          !operazioneOneDriveInCorso &&
-          !salvataggioInCorso &&
-          !puliziaInCorso
-        ) {
+        const statoUtente =
+          document.getElementById("utenteMicrosoft");
 
-          const risultatoPulizia =
-            await pulisciSyncConfermatoDaOneDrive(true);
+        statoUtente.innerText =
+          "Caricamento movimenti...";
 
-          console.log(
-            "SIMULAZIONE PULIZIA AUTOMATICA:",
-            risultatoPulizia
+        // 1. Legge i movimenti dal database
+        const dati =
+          await caricaMovimentiDaOneDrive(account);
+
+        movimentiDatabase = dati;
+
+        // 2. Legge le conferme dal desktop
+        let numeroRiconciliati = {
+          insert: 0,
+          update: 0,
+          delete: 0
+        };
+
+
+        try {
+
+          const conferme =
+            await caricaConfermeDaOneDrive(account);
+
+          // 3. Riconcilia solamente gli INSERT confermati
+          numeroRiconciliati =
+            riconciliaOperazioniConfermate(conferme);
+
+        } catch (err) {
+
+          console.error(
+            "Errore lettura conferme:",
+            err
+          );
+
+          // In caso di errore non cancelliamo
+          // nessuna operazione pendente.
+        }
+
+        // =========================================
+        // SIMULAZIONE PULIZIA AUTOMATICA
+        // =========================================
+
+        console.log("DIAGNOSTICA PULIZIA AUTOMATICA:", {
+          operazioneOneDriveInCorso,
+          salvataggioInCorso,
+          puliziaInCorso,
+          invioAutomaticoBloccato
+        });
+
+        try {
+
+          if (
+            !operazioneOneDriveInCorso &&
+            !salvataggioInCorso &&
+            !puliziaInCorso
+          ) {
+
+            // La pulizia reale automatica richiederà
+            // che gli invii non siano bloccati.
+            const puliziaAutomaticaRealeConsentita =
+              !invioAutomaticoBloccato;
+
+            const risultatoPulizia =
+              await pulisciSyncConfermatoDaOneDrive(true);
+
+            console.log(
+              "SIMULAZIONE PULIZIA AUTOMATICA:",
+              risultatoPulizia
+            );
+
+          }
+
+        } catch (errorePulizia) {
+
+          console.error(
+            "Errore simulazione pulizia automatica:",
+            errorePulizia
           );
 
         }
 
-      } catch (errorePulizia) {
+        // 4. Ricostruisce i movimenti visualizzati
+        ricostruisciMovimenti();
 
-        console.error(
-          "Errore simulazione pulizia automatica:",
-          errorePulizia
+        // 5. Aggiorna le schermate
+        aggiornaListaMovimenti();
+        aggiornaHome();
+
+        // 6. Mostra lo stato
+        statoUtente.innerText =
+          "Connesso: " +
+          account.username +
+          " - " +
+          dati.length +
+          " movimenti caricati";
+
+        document.getElementById(
+          "btnLoginMicrosoft"
+        ).style.display = "none";
+
+        // 7. Informazioni di controllo
+        console.log(
+          "MOVIMENTI DATABASE:",
+          movimentiDatabase.length
         );
 
+        console.log(
+          "INSERT RICONCILIATI:",
+          numeroRiconciliati.insert
+        );
+
+        console.log(
+          "UPDATE RICONCILIATI:",
+          numeroRiconciliati.update
+        );
+
+        console.log(
+          "DELETE RICONCILIATI:",
+          numeroRiconciliati.delete
+        );
+
+        console.log(
+          "OPERAZIONI ANCORA PENDENTI:",
+          operazioniPendenti.length
+        );
+
+      } finally {
+        applicazioneMovimentiInCorso = false;
       }
-
-      // 4. Ricostruisce i movimenti visualizzati
-      ricostruisciMovimenti();
-
-      // 5. Aggiorna le schermate
-      aggiornaListaMovimenti();
-      aggiornaHome();
-
-      // 6. Mostra lo stato
-      statoUtente.innerText =
-        "Connesso: " +
-        account.username +
-        " - " +
-        dati.length +
-        " movimenti caricati";
-
-      document.getElementById(
-        "btnLoginMicrosoft"
-      ).style.display = "none";
-
-      // 7. Informazioni di controllo
-      console.log(
-        "MOVIMENTI DATABASE:",
-        movimentiDatabase.length
-      );
-
-      console.log(
-        "INSERT RICONCILIATI:",
-        numeroRiconciliati.insert
-      );
-
-      console.log(
-        "UPDATE RICONCILIATI:",
-        numeroRiconciliati.update
-      );
-
-      console.log(
-        "DELETE RICONCILIATI:",
-        numeroRiconciliati.delete
-      );
-
-      console.log(
-        "OPERAZIONI ANCORA PENDENTI:",
-        operazioniPendenti.length
-      );
-
     }
 
 
