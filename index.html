@@ -594,6 +594,21 @@ console.log(
       <div class="form-group">
         <label>Importo</label>
         <input id="importo" type="number" value="0.00" />
+        <div id="sceltaSegno" style="display:none; margin-top:10px;">
+
+          <label>Segno movimento</label>
+
+          <label style="display:inline-block; margin-right:20px;">
+            <input type="radio" name="segnoMovimento" value="+" style="width:auto; height:auto;" />
+            Positivo (+)
+          </label>
+
+          <label style="display:inline-block;">
+            <input type="radio" name="segnoMovimento" value="-" style="width:auto; height:auto;" />
+            Negativo (-)
+          </label>
+
+        </div>
       </div>
 
       <div class="row">
@@ -1091,6 +1106,12 @@ console.log(
 
     function nuovoMovimento() {
       movimentoInModifica = null;
+      // Azzera la scelta del segno per i nuovi movimenti.
+      document.querySelectorAll(
+        'input[name="segnoMovimento"]'
+      ).forEach(radio => {
+        radio.checked = false;
+      });
       document.getElementById("cercaEnte").value = "";
       document.getElementById("titoloMovimento").innerText =
         "Nuovo Movimento";
@@ -1098,6 +1119,8 @@ console.log(
       // Tipo predefinito
 
       document.getElementById("tipoMovimento").value = "Uscita";
+
+      aggiornaSceltaSegno();
 
       // Ricarica esiti, categorie ed enti
 
@@ -1152,6 +1175,19 @@ console.log(
     }
 
     tipoMovimento.addEventListener("change", aggiornaCategorie);
+    function aggiornaSceltaSegno() {
+      const contenitore =
+        document.getElementById("sceltaSegno");
+
+      if (tipoMovimento.value === "Gestione Separata") {
+        contenitore.style.display = "block";
+      } else {
+        contenitore.style.display = "none";
+      }
+    }
+
+    tipoMovimento.addEventListener("change", aggiornaSceltaSegno);
+    aggiornaSceltaSegno();
 
     categoria.addEventListener("change", aggiornaEnti);
 
@@ -1173,12 +1209,53 @@ console.log(
           return;
         }
 
+        const tipoSelezionato =
+          document.getElementById("tipoMovimento").value;
+
+        const segnoSelezionato =
+          document.querySelector(
+            'input[name="segnoMovimento"]:checked'
+          );
+
+        if (
+          tipoSelezionato === "Gestione Separata" &&
+          !segnoSelezionato
+        ) {
+          alert(
+            "Seleziona Positivo (+) oppure Negativo (-) " +
+            "per il movimento di Gestione Separata."
+          );
+          return;
+        }
+
+        const importoInserito = Math.abs(
+          Number(document.getElementById("importo").value)
+        );
+
+        if (!Number.isFinite(importoInserito)) {
+          alert("Inserisci un importo valido.");
+          return;
+        }
+
+        let importoFinale = importoInserito;
+
+        if (tipoSelezionato === "Uscita") {
+          importoFinale = -importoInserito;
+        }
+
+        if (
+          tipoSelezionato === "Gestione Separata" &&
+          segnoSelezionato.value === "-"
+        ) {
+          importoFinale = -importoInserito;
+        }
+
         const movimento = {
           tipo: document.getElementById("tipoMovimento").value,
 
           categoria: document.getElementById("categoria").value,
 
-          importo: parseFloat(document.getElementById("importo").value),
+          importo: importoFinale,
 
           dataMovimento: document.getElementById("dataMovimento").value,
 
@@ -1432,6 +1509,7 @@ console.log(
       const valore = Number(importo || 0);
 
       return valore.toLocaleString("it-IT", {
+        useGrouping: "always",
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
@@ -1462,7 +1540,30 @@ console.log(
 
       document.getElementById("ente").value = movimento.ente;
 
-      document.getElementById("importo").value = movimento.importo;
+      document.getElementById("importo").value =
+        Math.abs(Number(movimento.importo));
+
+      // Aggiorna la visibilità dei pulsanti del segno.
+      aggiornaSceltaSegno();
+
+      // Deseleziona entrambe le opzioni.
+      document.querySelectorAll(
+        'input[name="segnoMovimento"]'
+      ).forEach(radio => {
+        radio.checked = false;
+      });
+
+      // Ripristina il segno per Gestione Separata.
+      if (movimento.tipo === "Gestione Separata") {
+        const segno =
+          Number(movimento.importo) < 0 ? "-" : "+";
+
+        const radio = document.querySelector(
+          `input[name="segnoMovimento"][value="${segno}"]`
+        );
+
+        if (radio) radio.checked = true;
+      }
 
       document.getElementById("dataMovimento").value =
         movimento.dataMovimento;
