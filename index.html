@@ -307,7 +307,7 @@
         color: #888;
         padding: 5px 0;
     ">
-      Versione PWA: 1.1.4
+      Versione PWA: 1.1.5
     </div>
 
     <div class="container">
@@ -6098,10 +6098,10 @@ console.log(
               !invioAutomaticoBloccato;
 
             const risultatoPulizia =
-              await pulisciSyncConfermatoDaOneDrive(true);
+              await pulisciSyncConfermatoDaOneDrive(false);
 
             console.log(
-              "SIMULAZIONE PULIZIA AUTOMATICA:",
+              "PULIZIA AUTOMATICA REALE:",
               risultatoPulizia
             );
 
@@ -6110,7 +6110,7 @@ console.log(
         } catch (errorePulizia) {
 
           console.error(
-            "Errore simulazione pulizia automatica:",
+            "ERRORE PULIZIA AUTOMATICA REALE:",
             errorePulizia
           );
 
