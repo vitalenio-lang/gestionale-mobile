@@ -2517,9 +2517,20 @@ console.log(
         })
         .reduce((tot, m) => tot + Number(m.importo || 0), 0);
 
-      const totaleUscite = movimenti
-        .filter(m => m.tipo === "Uscita")
-        .reduce((tot, m) => tot + Number(m.importo || 0), 0);
+      const totaleUscite = Math.abs(
+        movimenti
+          .filter(m => {
+            if (m.tipo !== "Uscita") return false;
+
+            const data = new Date(m.dataCompetenza);
+
+            return (
+              data.getMonth() === meseCorrente &&
+              data.getFullYear() === annoCorrente
+            );
+          })
+          .reduce((tot, m) => tot + Number(m.importo || 0), 0)
+      );
 
       const totaleDaPagare = movimenti
         .filter(m => m.esito === "Da Pagare")
