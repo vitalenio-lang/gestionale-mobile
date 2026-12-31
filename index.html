@@ -343,6 +343,7 @@
           ">
       </div>
       <div class="section-title">Prossime Scadenze</div>
+      <div id="prossimeScadenze"></div>
     </div>
   </div>
 
@@ -2565,6 +2566,74 @@ console.log(
 
       document.getElementById("saldoBuddy").innerText =
         "€ " + saldoBuddy.toFixed(2);
+      aggiornaProssimeScadenze();
+    }
+
+    function aggiornaProssimeScadenze() {
+
+      const contenitore =
+        document.getElementById("prossimeScadenze");
+
+      if (!contenitore) return;
+
+      const oggi = new Date();
+      const mese = oggi.getMonth();
+      const anno = oggi.getFullYear();
+
+      const scadenze = movimenti
+        .filter(m => {
+          if (m.tipo !== "Uscita") return false;
+          if (m.esito !== "Da Pagare") return false;
+
+          const data = new Date(m.dataCompetenza);
+
+          return (
+            !isNaN(data.getTime()) &&
+            data.getMonth() === mese &&
+            data.getFullYear() === anno
+          );
+        })
+        .sort((a, b) =>
+          new Date(a.dataCompetenza) -
+          new Date(b.dataCompetenza)
+        )
+        .slice(0, 5);
+
+      contenitore.replaceChildren();
+
+      if (scadenze.length === 0) {
+        const messaggio = document.createElement("p");
+        messaggio.textContent =
+          "Nessuna scadenza da pagare questo mese.";
+        contenitore.appendChild(messaggio);
+        return;
+      }
+
+      scadenze.forEach(m => {
+
+        const riga = document.createElement("div");
+        riga.className = "movimento";
+
+        const data = document.createElement("div");
+        data.textContent =
+          formattaData(m.dataCompetenza);
+
+        const ente = document.createElement("div");
+        ente.textContent = m.ente || "Ente non specificato";
+
+        const importo = document.createElement("div");
+        importo.className = "importo red";
+        importo.textContent =
+          Math.abs(Number(m.importo || 0))
+            .toLocaleString("it-IT", {
+              style: "currency",
+              currency: "EUR"
+            });
+
+        riga.append(data, ente, importo);
+        contenitore.appendChild(riga);
+
+      });
     }
 
     // =========================================
