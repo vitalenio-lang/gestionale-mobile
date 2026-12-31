@@ -393,7 +393,7 @@
           "></div>
 
       <div class="filtri">
-        <button type="button" onclick="
+        <button type="button" style="display:none;" onclick="
             const operazioni = JSON.parse(
                 localStorage.getItem('operazioniPendenti') || '[]'
             );
@@ -445,7 +445,7 @@ console.log(
           ">
           Debug Sync
         </button>
-        <button type="button" onclick="
+        <button type="button" style="display:none;" onclick="
             this.disabled = true;
         
             pulisciSyncConfermatoDaOneDrive(true)
@@ -466,7 +466,7 @@ console.log(
         ">
           Simula Pulizia Remota
         </button>
-        <button type="button" onclick="
+        <button type="button" style="display:none;" onclick="
             if (this.disabled) return;
         
             if (!confirm(
@@ -500,7 +500,7 @@ console.log(
         ">
           PULIZIA REALE SYNC
         </button>
-        <button type="button" onclick="
+        <button type="button" style="display:none;" onclick="
             if (this.disabled) return;
         
             if (!confirm(
@@ -1352,7 +1352,7 @@ console.log(
       ">
 
             <span class="importo">
-                ${m.importo} €
+                ${formattaImporto(m.importo)} €
             </span>
 
             <span
@@ -1428,11 +1428,21 @@ console.log(
       }
     }
 
+    function formattaImporto(importo) {
+      const valore = Number(importo || 0);
+
+      return valore.toLocaleString("it-IT", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
     function formattaData(data) {
       const d = new Date(data);
 
       return d.toLocaleDateString("it-IT");
     }
+
     function apriMovimento(id) {
 
       movimentoInModifica = id;
@@ -2556,16 +2566,16 @@ console.log(
         .reduce((tot, m) => tot + Number(m.importo || 0), 0);
 
       document.getElementById("totaleEntrate").innerText =
-        "€ " + totaleEntrate.toFixed(2);
+        "€ " + formattaImporto(totaleEntrate);
 
       document.getElementById("totaleUscite").innerText =
-        "€ " + totaleUscite.toFixed(2);
+        "€ " + formattaImporto(totaleUscite);
 
       document.getElementById("totaleDaPagare").innerText =
-        "€ " + totaleDaPagare.toFixed(2);
+        "€ " + formattaImporto(totaleDaPagare);
 
       document.getElementById("saldoBuddy").innerText =
-        "€ " + saldoBuddy.toFixed(2);
+        "€ " + formattaImporto(saldoBuddy);
       aggiornaProssimeScadenze();
     }
 
