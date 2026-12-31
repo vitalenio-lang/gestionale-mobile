@@ -2500,8 +2500,21 @@ console.log(
 
     function aggiornaHome() {
 
+      const oggi = new Date();
+      const meseCorrente = oggi.getMonth();
+      const annoCorrente = oggi.getFullYear();
+
       const totaleEntrate = movimenti
-        .filter(m => m.tipo === "Entrata")
+        .filter(m => {
+          if (m.tipo !== "Entrata") return false;
+
+          const data = new Date(m.dataCompetenza);
+
+          return (
+            data.getMonth() === meseCorrente &&
+            data.getFullYear() === annoCorrente
+          );
+        })
         .reduce((tot, m) => tot + Number(m.importo || 0), 0);
 
       const totaleUscite = movimenti
