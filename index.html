@@ -214,7 +214,8 @@
     }
 
     textarea {
-      min-height: 110px;
+      height: 78px;
+      min-height: 78px;
       padding: 12px;
     }
 
@@ -685,12 +686,16 @@ console.log(
         <textarea id="note"></textarea>
       </div>
       <div id="messaggioSegno" style="
-               display:none;
-               text-align:center;
-               margin:15px 0 8px;
-               color:#2f6ea5;
-               font-size:14px;
-           ">
+          visibility:hidden;
+          height:24px;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          margin:4px 0;
+          color:#2f6ea5;
+          font-size:14px;
+          white-space:nowrap;
+      ">
         Click su SALVA per selezionare il segno
       </div>
 
@@ -1278,10 +1283,10 @@ console.log(
 
       if (tipoMovimento.value === "Gestione Separata") {
         contenitore.style.display = "none";
-        messaggio.style.display = "block";
+        messaggio.style.visibility = "visible";
       } else {
         contenitore.style.display = "none";
-        messaggio.style.display = "none";
+        messaggio.style.visibility = "hidden";
       }
     }
 
