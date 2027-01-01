@@ -699,8 +699,6 @@ console.log(
         Click su SALVA per selezionare il segno
       </div>
 
-      <button id="btnSalva" class="btn">SALVA</button>
-
       <div id="popupSegno" style="
           display:none;
           position:fixed;
@@ -739,9 +737,23 @@ console.log(
         </div>
       </div>
 
-      <button id="btnElimina" class="btn" style="margin-top: 10px; background: #d13438">
-        ELIMINA
-      </button>
+      <div id="azioniMovimento" style="
+          display:flex;
+          gap:10px;
+          width:100%;
+      ">
+        <button id="btnSalva" class="btn" style="flex:1;">
+          SALVA
+        </button>
+
+        <button id="btnElimina" class="btn" style="
+              flex:1;
+              background:#d13438;
+              display:none;
+          ">
+          ELIMINA
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1678,7 +1690,7 @@ console.log(
 
       const movimento = movimenti.find((m) => m.id === id);
 
-      document.getElementById("btnElimina").style.display = "block";
+      document.getElementById("btnElimina").style.display = "inline-block";
 
       document.getElementById("tipoMovimento").value = movimento.tipo;
 
