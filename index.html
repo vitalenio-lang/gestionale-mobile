@@ -41,6 +41,13 @@
       display: block;
     }
 
+    /* Blocca lo scorrimento del documento quando la Home è attiva */
+    html.home-bloccata,
+    body.home-bloccata {
+      overflow-y: hidden;
+      overscroll-behavior-y: none;
+    }
+
     /* Home senza scorrimento verticale */
     #home.home-fissa {
       overflow-y: hidden;
@@ -331,7 +338,7 @@
         color: #888;
         padding: 5px 0;
     ">
-      Versione PWA: 1.1.7
+      Versione PWA: 1.1.8
     </div>
 
     <div class="container">
@@ -1145,7 +1152,22 @@ console.log(
 
     aggiornaEsiti();
 
+    // La PWA si apre inizialmente sulla Home.
+    document.documentElement.classList.add("home-bloccata");
+    document.body.classList.add("home-bloccata");
+
     function showPage(id) {
+
+      // Blocca lo scorrimento soltanto nella Home.
+      document.documentElement.classList.toggle(
+        "home-bloccata",
+        id === "home"
+      );
+
+      document.body.classList.toggle(
+        "home-bloccata",
+        id === "home"
+      );
 
       if (id === "home") {
         aggiornaMeseAnnoHome();
