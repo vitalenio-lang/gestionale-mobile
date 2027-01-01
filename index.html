@@ -1187,12 +1187,12 @@ console.log(
       // Blocca lo scorrimento soltanto nella Home.
       document.documentElement.classList.toggle(
         "home-bloccata",
-        id === "home"
+        id === "home" || id === "nuovo"
       );
 
       document.body.classList.toggle(
         "home-bloccata",
-        id === "home"
+        id === "home" || id === "nuovo"
       );
 
       if (id === "home") {
