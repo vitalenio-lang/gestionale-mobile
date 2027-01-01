@@ -204,8 +204,13 @@
       gap: 8px;
       flex-wrap: nowrap;
       overflow-x: auto;
-      margin-bottom: 15px;
-      padding-bottom: 5px;
+      overflow-y: hidden;
+
+      margin: 0 -12px 15px;
+      padding: 0 12px 5px;
+
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
 
     .filtri::-webkit-scrollbar {
@@ -618,20 +623,24 @@ console.log(
         ">
           TEST INVIO REALE
         </button>
-        <button id="btnTutti" class="tag active" onclick="cambiaFiltro('Tutti')">
-          Tutti
-        </button>
-        <button id="btnPagare" class="tag" onclick="cambiaFiltro('Da Pagare')">
+        <button id="btnPagare" class="tag active" onclick="cambiaFiltro('Da Pagare')">
           Da Pagare
         </button>
+
         <button id="btnIncassare" class="tag" onclick="cambiaFiltro('Da Incassare')">
           Da Incassare
         </button>
+
+        <button id="btnCompletati" class="tag" onclick="cambiaFiltro('Completati')">
+          Completati
+        </button>
+
         <button id="btnContabilizzare" class="tag" onclick="cambiaFiltro('Da Contabilizzare')">
           Da Contabilizzare
         </button>
-        <button id="btnCompletati" class="tag" onclick="cambiaFiltro('Completati')">
-          Completati
+
+        <button id="btnGestioneSeparata" class="tag" onclick="cambiaFiltro('Gestione Separata')">
+          Gestione Separata
         </button>
       </div>
 
@@ -1173,7 +1182,7 @@ console.log(
     }
 
     let movimentoInModifica = null;
-    let filtroCorrente = "Tutti";
+    let filtroCorrente = "Da Pagare";
     const dataCorrente = new Date();
 
     let meseVisualizzato = dataCorrente.getMonth();
@@ -1542,17 +1551,28 @@ console.log(
       lista.innerHTML = "";
       let listaFiltrata;
 
-      if (filtroCorrente === "Tutti") {
-        listaFiltrata = movimenti;
-      } else if (filtroCorrente === "Completati") {
-        listaFiltrata = movimenti.filter(
-          (m) =>
-            m.esito === "Pagato" ||
-            m.esito === "Incassato" ||
-            m.esito === "Contabilizzato",
+      if (filtroCorrente === "Completati") {
+
+        // Solo gestione ordinaria completata
+        listaFiltrata = movimenti.filter(m =>
+          (m.tipo === "Uscita" && m.esito === "Pagato") ||
+          (m.tipo === "Entrata" && m.esito === "Incassato")
         );
+
+      } else if (filtroCorrente === "Gestione Separata") {
+
+        // Solo gestione separata contabilizzata
+        listaFiltrata = movimenti.filter(m =>
+          m.tipo === "Gestione Separata" &&
+          m.esito === "Contabilizzato"
+        );
+
       } else {
-        listaFiltrata = movimenti.filter((m) => m.esito === filtroCorrente);
+
+        listaFiltrata = movimenti.filter(m =>
+          m.esito === filtroCorrente
+        );
+
       }
 
       listaFiltrata = listaFiltrata.filter((m) => {
@@ -1566,9 +1586,6 @@ console.log(
       let testoContatore = "";
 
       switch (filtroCorrente) {
-        case "Tutti":
-          testoContatore = listaFiltrata.length + " movimenti totali";
-          break;
 
         case "Da Pagare":
           testoContatore = listaFiltrata.length + " movimenti da pagare";
@@ -1585,6 +1602,11 @@ console.log(
 
         case "Completati":
           testoContatore = listaFiltrata.length + " movimenti completati";
+          break;
+
+        case "Gestione Separata":
+          testoContatore =
+            listaFiltrata.length + " movimenti contabilizzati";
           break;
       }
 
@@ -1947,6 +1969,7 @@ console.log(
       aggiornaHome();
     }
     aggiornaTitoloMese();
+
     function cambiaFiltro(filtro) {
       filtroCorrente = filtro;
 
@@ -1955,15 +1978,11 @@ console.log(
         .forEach((t) => t.classList.remove("active"));
 
       const mappa = {
-        Tutti: "btnTutti",
-
         "Da Pagare": "btnPagare",
-
         "Da Incassare": "btnIncassare",
-
+        "Completati": "btnCompletati",
         "Da Contabilizzare": "btnContabilizzare",
-
-        Completati: "btnCompletati",
+        "Gestione Separata": "btnGestioneSeparata"
       };
 
       document.getElementById(mappa[filtro]).classList.add("active");
@@ -1971,6 +1990,7 @@ console.log(
       aggiornaListaMovimenti();
       aggiornaHome();
     }
+
     function filtraEnti() {
       const testo = document.getElementById("cercaEnte").value.toLowerCase();
 
