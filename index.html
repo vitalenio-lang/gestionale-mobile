@@ -340,6 +340,20 @@
       </button>
 
       <span id="meseAnnoHome"></span>
+      <button type="button" id="btnAggiornaHome" aria-label="Aggiorna dati" title="Aggiorna dati" style="
+              position:absolute;
+              right:15px;
+              top:50%;
+              transform:translateY(-50%);
+              background:transparent;
+              border:none;
+              color:inherit;
+              cursor:pointer;
+              font-size:25px;
+              padding:4px;
+          ">
+        ⟳
+      </button>
     </div>
 
     <div style="
@@ -6652,6 +6666,21 @@ console.log(
       }
     }
 
+    document
+      .getElementById("btnAggiornaHome")
+      .addEventListener("click", async function () {
+
+        if (this.disabled) return;
+
+        this.disabled = true;
+
+        try {
+          await inizializzaOneDrive();
+        } finally {
+          this.disabled = false;
+        }
+
+      });
 
     document
       .getElementById("btnLoginMicrosoft")
