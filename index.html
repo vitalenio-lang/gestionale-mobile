@@ -41,6 +41,11 @@
       display: block;
     }
 
+    /* Home senza scorrimento verticale */
+    #home.home-fissa {
+      overflow-y: hidden;
+    }
+
     /* Riduce lo spazio inferiore soltanto nella Home */
     #home {
       padding-bottom: 0;
@@ -300,7 +305,7 @@
     </div>
   </div>
 
-  <div id="home" class="page active">
+  <div id="home" class="page active home-fissa">
     <div class="header">
       <button type="button" onclick="showPage('movimenti')" aria-label="Apri Movimenti" title="Movimenti" style="
             position: absolute;
@@ -326,7 +331,7 @@
         color: #888;
         padding: 5px 0;
     ">
-      Versione PWA: 1.1.6
+      Versione PWA: 1.1.7
     </div>
 
     <div class="container">
