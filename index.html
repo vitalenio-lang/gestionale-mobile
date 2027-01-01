@@ -2911,23 +2911,53 @@ console.log(
         const riga = document.createElement("div");
         riga.className = "movimento";
 
-        const data = document.createElement("div");
-        data.textContent =
-          formattaData(m.dataCompetenza);
+        // Stile compatto della scheda
+        riga.style.padding = "10px 14px";
 
-        const ente = document.createElement("div");
-        ente.textContent = m.ente || "Ente non specificato";
+        function aggiungiInformazione(etichetta, valore, allineamento, colore = "#222") {
 
-        const importo = document.createElement("div");
-        importo.className = "importo red";
-        importo.textContent =
+          const linea = document.createElement("div");
+          linea.style.textAlign = allineamento;
+          linea.style.fontSize = "15px";
+          linea.style.lineHeight = "22px";
+
+          const descrizione = document.createElement("span");
+          descrizione.textContent = etichetta + " ";
+          descrizione.style.fontStyle = "italic";
+          descrizione.style.fontWeight = "normal";
+
+          const dato = document.createElement("strong");
+          dato.textContent = valore;
+          dato.style.fontStyle = "normal";
+          dato.style.color = colore;
+
+          linea.append(descrizione, dato);
+          riga.appendChild(linea);
+        }
+
+        aggiungiInformazione(
+          "Scadenza:",
+          formattaData(m.dataCompetenza),
+          "left"
+        );
+
+        aggiungiInformazione(
+          "Ente:",
+          m.ente || "Ente non specificato",
+          "center"
+        );
+
+        aggiungiInformazione(
+          "Importo:",
           Math.abs(Number(m.importo || 0))
             .toLocaleString("it-IT", {
               style: "currency",
               currency: "EUR"
-            });
+            }),
+          "right",
+          "#d13438"
+        );
 
-        riga.append(data, ente, importo);
         contenitore.appendChild(riga);
 
       });
