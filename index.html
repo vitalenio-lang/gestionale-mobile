@@ -24,6 +24,38 @@
       padding: 0;
     }
 
+    /* Pagina Movimenti: struttura fissa */
+    #movimenti.page.active {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Contenitore dei movimenti */
+    #movimenti .container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      padding-bottom: 0;
+    }
+
+    /* Intestazione e filtri sempre visibili */
+    #movimenti .header,
+    #movimenti .filtri {
+      flex-shrink: 0;
+    }
+
+    /* Scorre soltanto l'elenco */
+    #areaScorrimentoMovimenti {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 80px;
+    }
+
     /* Elimina lo spazio inferiore superfluo nel modulo */
     #nuovo {
       padding-bottom: 0;
@@ -603,7 +635,10 @@ console.log(
         </button>
       </div>
 
-      <div id="listaMovimenti"></div>
+      <div id="areaScorrimentoMovimenti">
+        <div id="listaMovimenti"></div>
+      </div>
+
     </div>
   </div>
 
